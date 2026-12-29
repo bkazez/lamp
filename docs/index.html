@@ -40,7 +40,9 @@
     padding: 0;
     width: 100%;
     height: 100%;
+    height: 100dvh;
     overflow: hidden;
+    overscroll-behavior: none;
     background: var(--ui-ground);
     color: var(--ui-ink);
     -webkit-font-smoothing: antialiased;
@@ -108,6 +110,23 @@
   .mobile-top {
     display: none;
   }
+
+  .inspector-drawer,
+  .mobile-dock {
+    display: contents;
+  }
+
+  .sheet-toggle {
+    display: none;
+  }
+
+  .insp-header  { order: 1; }
+  .insp-base    { order: 2; }
+  .insp-view    { order: 3; }
+  .insp-context { order: 4; }
+  .insp-specs   { order: 5; }
+  .insp-actions { order: 6; }
+  .insp-notes   { order: 7; }
 
   .group-stack {
     display: flex;
@@ -434,7 +453,7 @@
     display: none !important;
   }
 
-  /* Mobile layout: identical bottom-sheet height across Lit / Strain / Pattern -> zero tab shift under thumb */
+  /* Mobile layout: full-screen 3D hero above a compact single-row bottom dock + expandable drawer */
   @media (max-width: 767px) {
     .mobile-top {
       display: flex;
@@ -446,7 +465,7 @@
       left: 0;
       right: 0;
       z-index: 20;
-      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
       background: linear-gradient(180deg, rgba(20, 20, 20, 0.94) 0%, rgba(20, 20, 20, 0) 100%);
       pointer-events: none;
     }
@@ -463,17 +482,101 @@
       border-left: 0;
       border-right: 0;
       border-bottom: 0;
-      padding: 14px 16px max(18px, calc(12px + env(safe-area-inset-bottom)));
-      gap: 12px;
+      padding: 12px 16px max(16px, calc(10px + env(safe-area-inset-bottom)));
+      gap: 0;
     }
 
     .desktop-only {
       display: none !important;
     }
 
+    .insp-base,
+    .insp-view,
+    .insp-context,
+    .insp-specs,
+    .insp-actions,
+    .insp-notes {
+      order: 0;
+    }
+
+    .inspector-drawer {
+      display: none;
+    }
+
+    .inspector.is-open .inspector-drawer {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: min(55dvh, calc(100dvh - 260px));
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--ui-hair);
+    }
+
+    .mobile-dock {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      width: 100%;
+    }
+
+    .mobile-dock .insp-view {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .sheet-toggle {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      min-width: 88px;
+      min-height: 54px;
+      padding: 0 16px;
+      background: var(--ui-wash);
+      border: 1px solid var(--ui-hair);
+      color: var(--ui-ink);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+
+    .sheet-toggle:hover {
+      background: var(--ui-wash-strong);
+      border-color: var(--ui-line);
+    }
+
+    .inspector.is-open .sheet-toggle {
+      background: var(--ui-surface);
+      border-color: var(--ui-line);
+      color: var(--ui-ink);
+    }
+
     .context-slot {
-      height: 196px;
-      gap: 8px;
+      height: auto;
+      justify-content: flex-start;
+      gap: 12px;
+    }
+
+    #controls-3d {
+      gap: 12px;
+    }
+
+    .strain-slot {
+      height: auto;
+    }
+
+    .strain-slot.is-quiet {
+      display: none;
+    }
+
+    .pattern-controls {
+      height: auto;
+      gap: 16px;
     }
 
     .notes-toggle {
@@ -500,8 +603,10 @@
 
     .spec-list {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: max-content max-content max-content;
+      justify-content: space-between;
       gap: 12px;
+      padding-top: 12px;
     }
 
     .spec-row {
@@ -521,7 +626,7 @@
     /* Four clean, separate action buttons (never styled like a segmented control) */
     .action-stack {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 0.85fr) minmax(0, 1.15fr);
       gap: 8px;
       padding-top: 12px;
     }
@@ -531,7 +636,28 @@
     }
 
     .action-link {
-      padding: 0 4px;
+      padding: 0 6px;
+    }
+
+    .insp-notes {
+      padding-top: 12px;
+    }
+  }
+
+  @media (max-width: 767px) and (max-height: 520px) {
+    .inspector {
+      left: 50%;
+      right: auto;
+      bottom: max(10px, env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      width: min(440px, calc(100% - 32px));
+      border-radius: 16px !important;
+      border: 1px solid var(--ui-hair);
+      padding: 8px 10px;
+    }
+
+    .inspector.is-open .inspector-drawer {
+      max-height: calc(100dvh - 150px);
     }
   }
 </style>
@@ -557,126 +683,129 @@
   </header>
 
   <aside class="inspector rounded-xl shadow-sheet" aria-label="Shade controls">
-    <div class="desktop-only flex items-baseline justify-between gap-3">
+    <div class="desktop-only insp-header flex items-baseline justify-between gap-3">
       <h1 class="m-0 text-body font-semibold text-ink">Le Klint 375</h1>
       <span id="header-pleats" class="text-meta font-normal text-muted">44 pleats</span>
     </div>
 
-    <!-- Primary switches: Base + View -->
-    <div class="flex flex-col gap-4">
-      <div class="seg rounded-lg" role="tablist" aria-label="Wooden base size">
+    <div id="inspector-drawer" class="inspector-drawer">
+      <div class="insp-base seg rounded-lg" role="tablist" aria-label="Wooden base size">
         <button id="base-small" class="seg-btn rounded-md text-meta font-semibold" role="tab" aria-selected="true" data-base="small">Small 4.75″</button>
         <button id="base-large" class="seg-btn rounded-md text-meta font-normal" role="tab" aria-selected="false" data-base="large">Large 6.375″</button>
       </div>
 
-      <div class="seg rounded-lg" role="tablist" aria-label="View mode">
+      <!-- Fixed-height contextual controls slot on desktop (auto height inside mobile drawer) -->
+      <div class="context-slot insp-context">
+        <!-- 3D controls (Lit & Strain) -->
+        <div id="controls-3d" class="flex flex-col gap-2">
+          <div class="flex flex-col gap-0">
+            <div class="flex items-baseline justify-between gap-2">
+              <label for="fold-slider" class="text-meta font-normal text-muted">Fold</label>
+              <span id="fold-readout" class="text-meta font-semibold text-ink">100%</span>
+            </div>
+            <div class="range-wrap">
+              <input id="fold-slider" class="fold-range" type="range" min="0" max="100" value="100" step="1" aria-label="Fold percentage">
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1">
+            <span class="text-meta font-normal text-muted">Mesh</span>
+            <div class="seg rounded-lg" role="tablist" aria-label="Geometry mesh state">
+              <button id="mesh-exact" class="seg-btn rounded-md text-meta font-semibold" role="tab" aria-selected="true" data-mesh="exact">Exact</button>
+              <button id="mesh-physics" class="seg-btn rounded-md text-meta font-normal" role="tab" aria-selected="false" data-mesh="physics">Equilibrium</button>
+            </div>
+          </div>
+
+          <!-- Strain ramp occupies reserved fixed slot on desktop so switching Lit <-> Strain causes zero jump -->
+          <div id="legend-strain" class="strain-slot is-quiet">
+            <div class="strain-bar">
+              <div id="strain-marker" class="strain-marker"></div>
+            </div>
+            <div class="strain-scale-labels text-meta font-normal text-muted">
+              <span>0%</span>
+              <span id="strain-peak-label" class="strain-peak-tag text-ink font-semibold">0.55%</span>
+              <span>1.0%</span>
+            </div>
+            <p class="strain-caption text-meta font-normal text-muted">Stretch along creases; &lt;1% folds cleanly.</p>
+          </div>
+        </div>
+
+        <!-- 2D Pattern controls (fills exact same slot height on desktop) -->
+        <div id="controls-2d" class="pattern-controls is-hidden">
+          <div class="flex flex-col gap-3">
+            <div class="pattern-row text-meta font-normal text-muted">
+              <span class="flex items-center gap-2"><i class="swatch-line swatch-m"></i>Mountain</span>
+              <span class="flex items-center gap-2"><i class="swatch-line swatch-v"></i>Valley</span>
+              <span class="flex items-center gap-2"><i class="swatch-line swatch-c"></i>Cut</span>
+            </div>
+            <div class="pattern-row text-meta font-normal text-muted">
+              <span>Half-pleat</span>
+              <span id="spec-pleat-w" class="text-ink font-semibold">0.569″</span>
+            </div>
+            <div class="pattern-row text-meta font-normal text-muted">
+              <span>Zoom</span>
+              <span id="pattern-zoom-readout" class="text-ink font-semibold">100%</span>
+            </div>
+          </div>
+          <button id="pattern-reset" type="button" class="reset-btn rounded-md text-meta font-normal">Reset view</button>
+        </div>
+      </div>
+
+      <!-- Verified dimensions -->
+      <dl class="spec-list insp-specs border-t border-hair pt-3">
+        <div class="spec-row">
+          <dt id="spec-shade-label" class="text-meta font-normal">Shade Ø × H</dt>
+          <dd id="spec-shade" class="text-meta font-semibold">12.57″ × 12.41″</dd>
+        </div>
+        <div class="spec-row">
+          <dt class="text-meta font-normal">Sheet W × H</dt>
+          <dd id="spec-sheet" class="text-meta font-semibold">50.05″ × 15.54″</dd>
+        </div>
+        <div class="spec-row">
+          <dt class="text-meta font-normal">Top ring Ø</dt>
+          <dd id="spec-ring" class="text-meta font-semibold">3.71″</dd>
+        </div>
+        <div class="spec-row spec-row-strain">
+          <dt class="text-meta font-normal">Axial strain</dt>
+          <dd id="spec-strain" class="text-meta font-semibold">0.00% exact</dd>
+        </div>
+      </dl>
+
+      <!-- Export actions -->
+      <div class="action-stack insp-actions border-t border-hair pt-3" role="toolbar" aria-label="Downloads">
+        <div class="action-row">
+          <a id="dl-svg" class="action-link action-primary rounded-md text-meta font-semibold" href="downloads/klint_small_pattern.svg" download>1:1 SVG</a>
+          <a id="dl-pdf" class="action-link action-secondary rounded-md text-meta font-semibold" href="downloads/klint_small_printshop.pdf" download>1:1 PDF</a>
+        </div>
+        <div class="action-row">
+          <a id="dl-fold" class="action-link action-secondary rounded-md text-meta font-normal" href="downloads/klint_small_flat.fold" download>FOLD</a>
+          <a id="ext-sim" class="action-link action-secondary rounded-md text-meta font-normal" href="https://origamisimulator.org/" target="_blank" rel="noopener">Origami ↗</a>
+        </div>
+      </div>
+
+      <!-- Concise fabrication materials & axial-strain explanation -->
+      <section class="insp-notes border-t border-hair pt-3" aria-label="Materials and strain guide">
+        <button id="notes-toggle" type="button" class="notes-toggle text-meta font-normal" aria-expanded="false" aria-controls="notes-body">
+          <span>Materials &amp; strain guide</span>
+          <span id="notes-chevron" aria-hidden="true">+</span>
+        </button>
+        <div id="notes-body" class="notes-body is-collapsed text-meta font-normal text-muted">
+          <p><strong class="text-ink font-semibold">Material:</strong> 0.20–0.30 mm matte translucent polypropylene foil (authentic Le Klint) or 160–200 gsm Elephant Hide.</p>
+          <p><strong class="text-ink font-semibold">Build:</strong> Pre-score all creases, glue the seam tab, seat inside the wooden lip, and insert the 1:1 top ring.</p>
+          <p><strong class="text-ink font-semibold">Axial strain:</strong> How much creases stretch or compress when closed; under 1% folds cleanly without buckling or tearing.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- Always-visible bottom thumb dock on mobile; flows inline on desktop -->
+    <div class="mobile-dock">
+      <div class="insp-view seg rounded-lg" role="tablist" aria-label="View mode">
         <button id="view-lit" class="seg-btn rounded-md text-meta font-semibold" role="tab" aria-selected="true" data-view="lit">Lit</button>
         <button id="view-strain" class="seg-btn rounded-md text-meta font-normal" role="tab" aria-selected="false" data-view="strain">Strain</button>
         <button id="view-pattern" class="seg-btn rounded-md text-meta font-normal" role="tab" aria-selected="false" data-view="pattern">Pattern</button>
       </div>
+      <button id="sheet-toggle" type="button" class="sheet-toggle rounded-lg text-meta font-semibold" aria-expanded="false" aria-controls="inspector-drawer">Controls</button>
     </div>
-
-    <!-- Fixed-height contextual controls slot (zero vertical jump across modes) -->
-    <div class="context-slot">
-      <!-- 3D controls (Lit & Strain) -->
-      <div id="controls-3d" class="flex flex-col gap-2">
-        <div class="flex flex-col gap-0">
-          <div class="flex items-baseline justify-between gap-2">
-            <label for="fold-slider" class="text-meta font-normal text-muted">Fold</label>
-            <span id="fold-readout" class="text-meta font-semibold text-ink">100%</span>
-          </div>
-          <div class="range-wrap">
-            <input id="fold-slider" class="fold-range" type="range" min="0" max="100" value="100" step="1" aria-label="Fold percentage">
-          </div>
-        </div>
-
-        <div class="flex flex-col gap-1">
-          <span class="text-meta font-normal text-muted">Mesh</span>
-          <div class="seg rounded-lg" role="tablist" aria-label="Geometry mesh state">
-            <button id="mesh-exact" class="seg-btn rounded-md text-meta font-semibold" role="tab" aria-selected="true" data-mesh="exact">Exact</button>
-            <button id="mesh-physics" class="seg-btn rounded-md text-meta font-normal" role="tab" aria-selected="false" data-mesh="physics">Equilibrium</button>
-          </div>
-        </div>
-
-        <!-- Strain ramp occupies reserved fixed slot so switching Lit <-> Strain causes zero jump -->
-        <div id="legend-strain" class="strain-slot is-quiet">
-          <div class="strain-bar">
-            <div id="strain-marker" class="strain-marker"></div>
-          </div>
-          <div class="strain-scale-labels text-meta font-normal text-muted">
-            <span>0%</span>
-            <span id="strain-peak-label" class="strain-peak-tag text-ink font-semibold">0.55%</span>
-            <span>1.0%</span>
-          </div>
-          <p class="strain-caption text-meta font-normal text-muted">Stretch along creases; &lt;1% folds cleanly.</p>
-        </div>
-      </div>
-
-      <!-- 2D Pattern controls (fills exact same slot height in Pattern mode) -->
-      <div id="controls-2d" class="pattern-controls is-hidden">
-        <div class="flex flex-col gap-3">
-          <div class="pattern-row text-meta font-normal text-muted">
-            <span class="flex items-center gap-2"><i class="swatch-line swatch-m"></i>Mountain</span>
-            <span class="flex items-center gap-2"><i class="swatch-line swatch-v"></i>Valley</span>
-            <span class="flex items-center gap-2"><i class="swatch-line swatch-c"></i>Cut</span>
-          </div>
-          <div class="pattern-row text-meta font-normal text-muted">
-            <span>Half-pleat</span>
-            <span id="spec-pleat-w" class="text-ink font-semibold">0.569″</span>
-          </div>
-          <div class="pattern-row text-meta font-normal text-muted">
-            <span>Zoom</span>
-            <span id="pattern-zoom-readout" class="text-ink font-semibold">100%</span>
-          </div>
-        </div>
-        <button id="pattern-reset" type="button" class="reset-btn rounded-md text-meta font-normal">Reset view</button>
-      </div>
-    </div>
-
-    <!-- Verified dimensions -->
-    <dl class="spec-list border-t border-hair pt-3">
-      <div class="spec-row">
-        <dt id="spec-shade-label" class="text-meta font-normal">Shade Ø × H</dt>
-        <dd id="spec-shade" class="text-meta font-semibold">12.57″ × 12.41″</dd>
-      </div>
-      <div class="spec-row">
-        <dt class="text-meta font-normal">Sheet W × H</dt>
-        <dd id="spec-sheet" class="text-meta font-semibold">50.05″ × 15.54″</dd>
-      </div>
-      <div class="spec-row">
-        <dt class="text-meta font-normal">Top ring Ø</dt>
-        <dd id="spec-ring" class="text-meta font-semibold">3.71″</dd>
-      </div>
-      <div class="spec-row spec-row-strain">
-        <dt class="text-meta font-normal">Axial strain</dt>
-        <dd id="spec-strain" class="text-meta font-semibold">0.00% exact</dd>
-      </div>
-    </dl>
-
-    <!-- Export actions -->
-    <div class="action-stack border-t border-hair pt-3" role="toolbar" aria-label="Downloads">
-      <div class="action-row">
-        <a id="dl-svg" class="action-link action-primary rounded-md text-meta font-semibold" href="downloads/klint_small_pattern.svg" download>1:1 SVG</a>
-        <a id="dl-pdf" class="action-link action-secondary rounded-md text-meta font-semibold" href="downloads/klint_small_printshop.pdf" download>1:1 PDF</a>
-      </div>
-      <div class="action-row">
-        <a id="dl-fold" class="action-link action-secondary rounded-md text-meta font-normal" href="downloads/klint_small_flat.fold" download>FOLD</a>
-        <a id="ext-sim" class="action-link action-secondary rounded-md text-meta font-normal" href="https://origamisimulator.org/" target="_blank" rel="noopener">Origami ↗</a>
-      </div>
-    </div>
-
-    <!-- Concise fabrication materials & axial-strain explanation -->
-    <section class="border-t border-hair pt-3" aria-label="Materials and strain guide">
-      <button id="notes-toggle" type="button" class="notes-toggle text-meta font-normal" aria-expanded="false" aria-controls="notes-body">
-        <span>Materials &amp; strain guide</span>
-        <span id="notes-chevron" aria-hidden="true">+</span>
-      </button>
-      <div id="notes-body" class="notes-body is-collapsed text-meta font-normal text-muted">
-        <p><strong class="text-ink font-semibold">Material:</strong> 0.20–0.30 mm matte translucent polypropylene foil (authentic Le Klint) or 160–200 gsm Elephant Hide.</p>
-        <p><strong class="text-ink font-semibold">Build:</strong> Pre-score all creases, glue the seam tab, seat inside the wooden lip, and insert the 1:1 top ring.</p>
-        <p><strong class="text-ink font-semibold">Axial strain:</strong> How much creases stretch or compress when closed; under 1% folds cleanly without buckling or tearing.</p>
-      </div>
-    </section>
   </aside>
 
   <script src="vendor/ui/smooth-corners.js"></script>
@@ -703,6 +832,9 @@
     // ---------- DOM refs ----------
     const stage3d = document.getElementById('stage-3d');
     const stage2d = document.getElementById('stage-2d');
+    const inspectorEl = document.querySelector('.inspector');
+    const mobileTopEl = document.querySelector('.mobile-top');
+    const sheetToggleBtn = document.getElementById('sheet-toggle');
     const patternCanvas = document.getElementById('pattern-canvas');
     const foldSlider = document.getElementById('fold-slider');
     const foldReadout = document.getElementById('fold-readout');
@@ -713,10 +845,18 @@
     const strainPeakLabel = document.getElementById('strain-peak-label');
     const zoomReadout = document.getElementById('pattern-zoom-readout');
 
+    function stageSize() {
+      return {
+        w: Math.max(1, stage3d.clientWidth || window.innerWidth),
+        h: Math.max(1, stage3d.clientHeight || window.innerHeight),
+      };
+    }
+
     // ---------- Three.js setup ----------
+    const initSize = stageSize();
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setSize(initSize.w, initSize.h);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.04;
@@ -725,7 +865,7 @@
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x141414);
 
-    const camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.1, 380);
+    const camera = new THREE.PerspectiveCamera(34, initSize.w / initSize.h, 0.1, 380);
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
@@ -1284,8 +1424,7 @@
       if (!state.data) return;
       const largeSpec = state.data.bases.large;
       const activeSpec = state.data.bases[state.base];
-      const fullW = window.innerWidth;
-      const fullH = window.innerHeight;
+      const { w: fullW, h: fullH } = stageSize();
       const isMobile = fullW < 768;
 
       const vFovRad = THREE.MathUtils.degToRad(camera.fov);
@@ -1304,11 +1443,12 @@
         targetDist = Math.max(distForH, distForW);
         camera.clearViewOffset();
       } else if (isMobile) {
-        const dockEl = document.querySelector('.inspector');
-        const dockH = dockEl ? dockEl.getBoundingClientRect().height : fullH * 0.48;
-        const topBarH = 48;
-        const openH = Math.max(200, fullH - dockH - topBarH);
-        const openFraction = openH / fullH;
+        const topRect = mobileTopEl ? mobileTopEl.getBoundingClientRect() : null;
+        const dockRect = inspectorEl ? inspectorEl.getBoundingClientRect() : null;
+        const topBarH = topRect && topRect.height > 0 ? topRect.bottom : 46;
+        const dockTop = dockRect && dockRect.height > 0 ? dockRect.top : fullH * 0.86;
+        const openH = Math.max(120, dockTop - topBarH);
+        const openFraction = Math.min(1, openH / fullH);
 
         const distForH = (activeH * 0.66) / (tanHalfV * openFraction);
         const distForW = (Math.max(activeSpec.dimensions.shade_max_diameter, currentShadeWidth) * 0.68) / tanHalfH;
@@ -1328,6 +1468,8 @@
         const offsetX = fullW * 0.5 - openCenterX;
         camera.setViewOffset(fullW, fullH, offsetX, 0, fullW, fullH);
       }
+
+      controls.maxDistance = Math.max(170, targetDist * 1.6);
 
       const targetY = activeH * 0.47;
       controls.target.set(0, targetY, 0);
@@ -1364,8 +1506,7 @@
       if (!state.data || state.view !== 'pattern') return;
       const spec = state.data.bases[state.base];
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const cssW = window.innerWidth;
-      const cssH = window.innerHeight;
+      const { w: cssW, h: cssH } = stageSize();
       patternCanvas.width = Math.round(cssW * dpr);
       patternCanvas.height = Math.round(cssH * dpr);
 
@@ -1375,12 +1516,12 @@
       ctx.fillRect(0, 0, cssW, cssH);
 
       const isMobile = cssW < 768;
-      const dockEl = document.querySelector('.inspector');
-      const dockH = isMobile && dockEl ? dockEl.getBoundingClientRect().height : 0;
+      const dockH = isMobile && inspectorEl ? inspectorEl.getBoundingClientRect().height : 0;
+      const topH = isMobile && mobileTopEl ? mobileTopEl.getBoundingClientRect().bottom : 48;
 
       const padL = isMobile ? 20 : 352;
       const padR = isMobile ? 20 : 44;
-      const padT = isMobile ? 54 : 48;
+      const padT = isMobile ? topH + 10 : 48;
       const padB = isMobile ? dockH + 16 : 48;
       const availW = Math.max(120, cssW - padL - padR);
       const availH = Math.max(140, cssH - padT - padB);
@@ -1422,7 +1563,7 @@
 
         // Lower band: 4-pleat magnified detail on left + 1:1 top ring on right (fills open viewport cleanly!)
         const lowerTop = oy + 36;
-        const lowerH = Math.max(96, padT + availH - lowerTop - 16);
+        const lowerH = Math.max(96, padT + availH - lowerTop - 36);
         const detPleats = 4;
         const detCols = detPleats * 2;
         const detWIn = detCols * w;
@@ -1444,10 +1585,41 @@
         ctx.fillText('4-pleat detail', detLeft + detWpx * 0.5, lowerTop + 10);
 
         const ringCenterX = padL + availW * 0.76;
-        const ringCenterY = lowerTop + 18 + detHpx * 0.46;
-        const ringR = Math.max(22, Math.min(36, lowerH * 0.27));
+        const ringCenterY = lowerTop + 18 + detHpx * 0.44;
+        const ringR = Math.max(22, Math.min(36, lowerH * 0.25));
         const ringInR = ringR * Math.max(0.42, 1 - 0.7 / ringD);
         drawTopRing(ctx, ringCenterX, ringCenterY, ringR, ringInR, `${ringD.toFixed(2)}″ Ø ring`);
+
+        // Quiet single-line crease key so 2D pattern reads clearly even with Controls collapsed
+        const keyY = Math.min(padT + availH - 4, detBot + 24);
+        const keyItems = [
+          { label: 'Mountain', color: '#e5635d', dash: [6, 3] },
+          { label: 'Valley', color: '#62a0f6', dash: [2, 3] },
+          { label: 'Cut', color: '#f5f3ee', dash: [] },
+        ];
+        const swatchW = 14;
+        const gapText = 6;
+        const gapItem = 18;
+        ctx.font = '400 13px -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif';
+        const widths = keyItems.map((it) => swatchW + gapText + ctx.measureText(it.label).width);
+        const totalKeyW = widths.reduce((a, b) => a + b, 0) + gapItem * (keyItems.length - 1);
+        let kx = padL + (availW - totalKeyW) * 0.5;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        keyItems.forEach((it, idx) => {
+          ctx.beginPath();
+          ctx.setLineDash(it.dash);
+          ctx.strokeStyle = it.color;
+          ctx.lineWidth = 1.8;
+          ctx.moveTo(kx, keyY);
+          ctx.lineTo(kx + swatchW, keyY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#b8b5ad';
+          ctx.fillText(it.label, kx + swatchW + gapText, keyY);
+          kx += widths[idx] + gapItem;
+        });
+        ctx.textBaseline = 'alphabetic';
         return;
       }
 
@@ -1647,9 +1819,12 @@
         : '0.00% exact';
 
       document.getElementById('header-pleats').textContent = `${spec.dimensions.n_pleats} pleats`;
+      const baseShort = state.base === 'large' ? 'Large 6.375″' : 'Small 4.75″';
       const mobileMeta = state.view === 'pattern'
-        ? `${spec.dimensions.n_pleats} pleats`
-        : `${spec.dimensions.n_pleats} pleats · ${usePhysics ? spec.verification.max_axial_strain_pct.toFixed(2) + '% strain' : '0.00% strain'}`;
+        ? `${baseShort} · ${spec.dimensions.n_pleats} pleats`
+        : state.view === 'strain'
+          ? `${baseShort} · ${(usePhysics ? spec.verification.max_axial_strain_pct : 0).toFixed(2)}% strain`
+          : `${baseShort} · ${spec.dimensions.n_pleats} pleats`;
       document.getElementById('mobile-meta').textContent = mobileMeta;
 
       document.getElementById('spec-shade-label').textContent = state.fold < 100 && state.view !== 'pattern'
@@ -1743,6 +1918,43 @@
       frameCamera(false);
     });
 
+    function setMobileSheetOpen(open) {
+      if (!inspectorEl || !sheetToggleBtn) return;
+      inspectorEl.classList.toggle('is-open', open);
+      sheetToggleBtn.setAttribute('aria-expanded', String(open));
+      sheetToggleBtn.textContent = open ? 'Done' : 'Controls';
+      requestAnimationFrame(() => {
+        frameCamera(false);
+        if (state.view === 'pattern') drawPattern2D();
+      });
+    }
+
+    sheetToggleBtn.addEventListener('click', () => {
+      setMobileSheetOpen(!inspectorEl.classList.contains('is-open'));
+    });
+
+    // Quick tap on the 3D/2D canvas collapses the open mobile drawer; dragging to orbit keeps it open
+    let tapStart = null;
+    for (const el of [stage3d, stage2d]) {
+      el.addEventListener('pointerdown', (e) => {
+        tapStart = { x: e.clientX, y: e.clientY };
+      });
+      el.addEventListener('pointerup', (e) => {
+        if (!tapStart) return;
+        const moved = Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y);
+        tapStart = null;
+        if (moved < 6 && inspectorEl.classList.contains('is-open')) {
+          setMobileSheetOpen(false);
+        }
+      });
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && inspectorEl.classList.contains('is-open')) {
+        setMobileSheetOpen(false);
+      }
+    });
+
     document.getElementById('notes-toggle').addEventListener('click', () => {
       const body = document.getElementById('notes-body');
       const btn = document.getElementById('notes-toggle');
@@ -1750,17 +1962,37 @@
       const collapsed = body.classList.toggle('is-collapsed');
       btn.setAttribute('aria-expanded', String(!collapsed));
       chev.textContent = collapsed ? '+' : '−';
-      frameCamera(false);
-      if (state.view === 'pattern') drawPattern2D();
+      requestAnimationFrame(() => {
+        frameCamera(false);
+        if (state.view === 'pattern') drawPattern2D();
+      });
     });
 
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      frameCamera(false);
-      if (state.view === 'pattern') drawPattern2D();
-    });
+    let resizeRaf = 0;
+    function handleViewportChange() {
+      if (resizeRaf) return;
+      resizeRaf = requestAnimationFrame(() => {
+        resizeRaf = 0;
+        const { w, h } = stageSize();
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(w, h);
+        frameCamera(false);
+        if (state.view === 'pattern') drawPattern2D();
+      });
+    }
+
+    window.addEventListener('resize', handleViewportChange);
+    window.addEventListener('orientationchange', handleViewportChange);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', handleViewportChange);
+    }
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(() => handleViewportChange());
+      ro.observe(stage3d);
+      if (inspectorEl) ro.observe(inspectorEl);
+    }
 
     function animate() {
       requestAnimationFrame(animate);
