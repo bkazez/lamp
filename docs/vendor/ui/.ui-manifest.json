@@ -1,0 +1,11 @@
+{
+  "repo": "bkazez/ui",
+  "mode": "prebuilt",
+  "commit": "bea0c09354d1",
+  "files": {
+    "app.min.css": "08b56f5b9ee64f583cd827cf6ad1ed0ce0bb9007565ef6fc05f06d56cad33dac",
+    "page.min.css": "6958692f325e65deb4c602484e6d5a77e4c38e8472603707c69e8b0ffef980b0",
+    "smooth-corners.js": "fcde1c3bd5e18c65f1af39add23873847d875e1964dac14c88b65e7ae60f7a0d",
+    "check.mjs": "30ecaeb6ee945614037cd6fe11005d20ab0a1ad9a8c9f3029989ce2da1991f72"
+  }
+}

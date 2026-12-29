@@ -1,0 +1,42 @@
+# Le Klint 375 pleated lampshade configuration.
+# One shared parametric geometry + physics model generates patterns and
+# 3D simulations for every wooden base.
+
+[bases.small]
+label = "Small Wooden Base (4.75\")"
+inner_diameter = 4.75       # inside lip-to-lip (inches)
+wood_height = 1.671875      # 1 43/64" (measured)
+lip_depth = 0.5             # recess depth where shade seats inside rim
+
+[bases.large]
+label = "Large Wooden Base (6.375\")"
+inner_diameter = 6.375      # inside lip-to-lip (inches)
+wood_height = 1.359375      # 1 23/64" (measured)
+lip_depth = 0.5             # recess depth where shade seats inside rim
+
+[klint]
+# Exact Le Klint 375 silhouette ratios measured from reference/klint_side.png.
+# Scaled from each base's inner_diameter so both bases keep identical bulb proportions.
+shade_to_base_diameter = 2.75   # 13.06" shade on 4.75" base, 17.53" shade on 6.375" base
+shade_height_to_diameter = 0.95 # slightly wider than tall (620:654 in reference photo)
+top_to_base_diameter = 0.78     # top opening relative to bottom base diameter
+
+# Pleating topology (matching reference/klint_side.png: ~22 visible ridges across front = 44 full pleats).
+n_pleats = 44                   # 44 full pleats around circumference
+opening_fraction = 0.82         # pleat opening at equator (0.82 matches reference/klint_side.png pleat depth)
+
+# Meridian profile bands (5 bands = 4 staggered chevron knees, matching reference/klint_side.png):
+#   bottom skirt (+55 deg), lower belly (+27 deg), vertical equator (0 deg),
+#   upper belly (-27 deg), top crown (-55 deg)
+band_weights = [0.16, 0.21, 0.26, 0.21, 0.16]
+# Relative chevron V-height as a fraction of half-pleat width w at each knee.
+chevron_aspect = 2.75
+
+[physics]
+# Schenk-Guest / OrigamiSimulator bar-and-hinge material parameters
+# (calibrated for 0.25 mm matte translucent polypropylene foil / 180 gsm Elephant Hide,
+# where in-plane stretching stiffness is ~250x higher than hinge bending stiffness).
+axial_stiffness = 200.0
+crease_stiffness = 0.7
+facet_stiffness = 0.7
+max_allowed_strain = 0.01       # 1.0% hard pass/fail gate (real paper/foil tolerates ~1-2%)

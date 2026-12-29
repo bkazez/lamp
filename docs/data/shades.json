@@ -1,0 +1,276 @@
+{
+  "bases": {
+    "small": {
+      "name": "small",
+      "label": "Small Wooden Base (4.75\")",
+      "base": {
+        "inner_diameter": 4.75,
+        "wood_height": 1.671875,
+        "lip_depth": 0.5
+      },
+      "dimensions": {
+        "shade_max_diameter": 12.571,
+        "shade_height": 12.409,
+        "top_opening_diameter": 3.705,
+        "half_pleat_width": 0.5687,
+        "strip_width": 50.045,
+        "strip_height": 15.538,
+        "n_pleats": 44,
+        "n_bands": 5,
+        "opening_fraction": 0.82
+      },
+      "unit": {
+        "u_flat": [
+          0.0,
+          1.00827,
+          6.62432,
+          8.5529,
+          14.33115,
+          15.53794
+        ],
+        "v_flat": [
+          0.0,
+          5.00209,
+          5.40017,
+          9.67624,
+          10.11523,
+          15.53794
+        ],
+        "r0_3d": [
+          2.375,
+          3.11002,
+          6.28572,
+          6.28503,
+          2.76849,
+          1.8525
+        ],
+        "z0_3d": [
+          0.0,
+          0.69019,
+          5.32213,
+          7.25071,
+          11.83571,
+          12.62139
+        ],
+        "r1_3d": [
+          2.00331,
+          5.71024,
+          5.92042,
+          5.91875,
+          5.66177,
+          1.4926
+        ],
+        "z1_3d": [
+          0.40127,
+          3.75977,
+          4.09785,
+          8.37392,
+          8.72983,
+          12.19736
+        ],
+        "eq_r0": [
+          2.37923,
+          2.97082,
+          5.82635,
+          5.87659,
+          2.6737,
+          1.85645
+        ],
+        "eq_z0": [
+          0.0,
+          0.81805,
+          5.67357,
+          7.59225,
+          12.41323,
+          13.30338
+        ],
+        "eq_r1": [
+          1.94107,
+          5.27365,
+          5.47539,
+          5.56509,
+          5.31166,
+          1.4513
+        ],
+        "eq_z1": [
+          0.32685,
+          4.09684,
+          4.43978,
+          8.7354,
+          9.0939,
+          12.92305
+        ],
+        "col1_is_mountain": [
+          false,
+          true,
+          false,
+          true,
+          false
+        ],
+        "diag_type": [
+          1,
+          1,
+          1,
+          1,
+          0
+        ]
+      },
+      "verification": {
+        "max_edge_error": 1.1271447070494972e-07,
+        "max_facet_flex_deg": 24.51,
+        "mean_facet_flex_deg": 9.78,
+        "max_axial_strain_pct": 0.594,
+        "mean_axial_strain_pct": 0.239,
+        "eq_max_diameter_in": 11.75,
+        "eq_height_in": 13.11,
+        "eq_bottom_diameter_in": 4.76,
+        "free_bottom_diameter_in": 6.31,
+        "outward_lip_spring_in": 1.56,
+        "eq_bulb_ratio": 2.47
+      },
+      "files": {
+        "fold_flat": "downloads/klint_small_flat.fold",
+        "fold_folded": "downloads/klint_small_folded.fold",
+        "svg_print": "downloads/klint_small_pattern.svg",
+        "svg_origami_sim": "downloads/klint_small_origamisim.svg",
+        "pdf_tiled": "downloads/klint_small_tiled_letter.pdf"
+      }
+    },
+    "large": {
+      "name": "large",
+      "label": "Large Wooden Base (6.375\")",
+      "base": {
+        "inner_diameter": 6.375,
+        "wood_height": 1.359375,
+        "lip_depth": 0.5
+      },
+      "dimensions": {
+        "shade_max_diameter": 16.872,
+        "shade_height": 16.655,
+        "top_opening_diameter": 4.973,
+        "half_pleat_width": 0.7632,
+        "strip_width": 67.166,
+        "strip_height": 20.854,
+        "n_pleats": 44,
+        "n_bands": 5,
+        "opening_fraction": 0.82
+      },
+      "unit": {
+        "u_flat": [
+          0.0,
+          1.35321,
+          8.89053,
+          11.47889,
+          19.23392,
+          20.85355
+        ],
+        "v_flat": [
+          0.0,
+          6.71333,
+          7.2476,
+          12.98654,
+          13.5757,
+          20.85355
+        ],
+        "r0_3d": [
+          3.1875,
+          4.17397,
+          8.4361,
+          8.43517,
+          3.71561,
+          2.48625
+        ],
+        "z0_3d": [
+          0.0,
+          0.92631,
+          7.14286,
+          9.73122,
+          15.88476,
+          16.93923
+        ],
+        "r1_3d": [
+          2.68865,
+          7.66374,
+          7.94583,
+          7.94359,
+          7.59869,
+          2.00323
+        ],
+        "z1_3d": [
+          0.53854,
+          5.04601,
+          5.49975,
+          11.23868,
+          11.71635,
+          16.37015
+        ],
+        "eq_r0": [
+          3.19173,
+          3.98549,
+          7.81762,
+          7.88511,
+          3.58686,
+          2.4902
+        ],
+        "eq_z0": [
+          0.0,
+          1.09808,
+          7.6149,
+          10.18997,
+          16.66052,
+          17.85537
+        ],
+        "eq_r1": [
+          2.60357,
+          7.07582,
+          7.34656,
+          7.46706,
+          7.12695,
+          1.94637
+        ],
+        "eq_z1": [
+          0.43857,
+          5.49874,
+          5.95901,
+          11.72422,
+          12.20538,
+          17.34499
+        ],
+        "col1_is_mountain": [
+          false,
+          true,
+          false,
+          true,
+          false
+        ],
+        "diag_type": [
+          1,
+          1,
+          1,
+          1,
+          0
+        ]
+      },
+      "verification": {
+        "max_edge_error": 1.1271447070494972e-07,
+        "max_facet_flex_deg": 24.51,
+        "mean_facet_flex_deg": 9.78,
+        "max_axial_strain_pct": 0.595,
+        "mean_axial_strain_pct": 0.24,
+        "eq_max_diameter_in": 15.77,
+        "eq_height_in": 17.6,
+        "eq_bottom_diameter_in": 6.38,
+        "free_bottom_diameter_in": 8.47,
+        "outward_lip_spring_in": 2.09,
+        "eq_bulb_ratio": 2.47
+      },
+      "files": {
+        "fold_flat": "downloads/klint_large_flat.fold",
+        "fold_folded": "downloads/klint_large_folded.fold",
+        "svg_print": "downloads/klint_large_pattern.svg",
+        "svg_origami_sim": "downloads/klint_large_origamisim.svg",
+        "pdf_tiled": "downloads/klint_large_tiled_letter.pdf"
+      }
+    }
+  }
+}
