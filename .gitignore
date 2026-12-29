@@ -1,5 +1,6 @@
 __pycache__/
 *.pyc
+.DS_Store
 cross_section_*.png
 top_view_*.png
 pattern_*.pdf

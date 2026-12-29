@@ -6,12 +6,12 @@
 active_base = "small"
 
 [bases.small]
-diameter = 4.75   # inner diameter, lip-to-lip (inches)
-height = 2.0      # visible height of wooden cylinder (inches) -- MEASURE THIS
+diameter = 4.75       # inner diameter, lip-to-lip (inches)
+height = 1.671875     # 1 43/64" (measured)
 
 [bases.large]
 diameter = 6.375
-height = 2.5      # MEASURE THIS
+height = 1.359375     # 1 23/64" (measured)
 
 [proportions]
 # From reference Klint lamp. Ratio of wooden base height to shade height.
