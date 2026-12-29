@@ -1,0 +1,1690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le Klint 375</title>
+<link rel="stylesheet" href="vendor/ui/app.min.css">
+<style>
+  :root {
+    color-scheme: dark;
+    --ui-ground: #141414;
+    --ui-surface: #30302e;
+    --ui-wash: rgba(255, 255, 255, 0.065);
+    --ui-wash-strong: rgba(255, 255, 255, 0.13);
+    --ui-ink: #f5f3ee;
+    --ui-muted: #b8b5ad;
+    --ui-faint: #8c8982;
+    --ui-hair: rgba(255, 255, 255, 0.10);
+    --ui-line: rgba(255, 255, 255, 0.22);
+    --ui-accent: #e7bc80;
+    --ui-accent-ink: #141414;
+    --ui-accent-wash: rgba(231, 188, 128, 0.16);
+    --ui-frosted: rgba(24, 24, 23, 0.86);
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--ui-ground);
+    color: var(--ui-ink);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  #stage-3d, #stage-2d {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  #stage-3d canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+  }
+
+  #stage-3d canvas:active {
+    cursor: grabbing;
+  }
+
+  #stage-2d {
+    display: none;
+    background: var(--ui-ground);
+    cursor: grab;
+  }
+
+  #stage-2d.is-active {
+    display: block;
+  }
+
+  #stage-2d:active {
+    cursor: grabbing;
+  }
+
+  #pattern-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Desktop floating inspector */
+  .inspector {
+    position: fixed;
+    top: 24px;
+    left: 24px;
+    width: 296px;
+    max-height: calc(100dvh - 48px);
+    overflow-y: auto;
+    z-index: 20;
+    background: var(--ui-frosted);
+    backdrop-filter: blur(24px) saturate(135%);
+    -webkit-backdrop-filter: blur(24px) saturate(135%);
+    border: 1px solid var(--ui-hair);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .mobile-top {
+    display: none;
+  }
+
+  .group-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* Single-border segmented control: recessed dark track, elevated clean pill */
+  .seg {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    background: rgba(0, 0, 0, 0.36);
+    border: 1px solid var(--ui-hair);
+    padding: 4px;
+    gap: 4px;
+  }
+
+  .seg-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--ui-muted);
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    transition: background-color 140ms ease, color 140ms ease;
+  }
+
+  .seg-btn:hover {
+    color: var(--ui-ink);
+  }
+
+  .seg-btn[aria-selected="true"] {
+    background: var(--ui-surface);
+    color: var(--ui-ink);
+  }
+
+  /* Fixed-height contextual slot prevents vertical layout jumps across Lit / Strain / Pattern */
+  .context-slot {
+    height: 204px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  /* Fold range slider */
+  .range-wrap {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  input[type="range"].fold-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+    --pct: 100%;
+  }
+
+  input[type="range"].fold-range:focus {
+    outline: none;
+  }
+
+  input[type="range"].fold-range::-webkit-slider-runnable-track {
+    height: 3px;
+    border-radius: 999px;
+    background: linear-gradient(
+      90deg,
+      var(--ui-ink) 0%,
+      var(--ui-ink) var(--pct),
+      var(--ui-line) var(--pct),
+      var(--ui-line) 100%
+    );
+  }
+
+  input[type="range"].fold-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    margin-top: -6.5px;
+    border-radius: 999px;
+    background: var(--ui-ink);
+    border: 1px solid rgba(0, 0, 0, 0.4);
+    transition: transform 120ms ease;
+  }
+
+  input[type="range"].fold-range::-webkit-slider-thumb:hover {
+    transform: scale(1.12);
+  }
+
+  input[type="range"].fold-range::-moz-range-track {
+    height: 3px;
+    border-radius: 999px;
+    background: var(--ui-line);
+  }
+
+  input[type="range"].fold-range::-moz-range-progress {
+    height: 3px;
+    border-radius: 999px;
+    background: var(--ui-ink);
+  }
+
+  input[type="range"].fold-range::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    background: var(--ui-ink);
+    border: 1px solid rgba(0, 0, 0, 0.4);
+  }
+
+  /* Strain bar (matches Three.js strainToRGB HSL 0.68 -> 0.00 with s=84%, l=48% 1:1) */
+  .strain-slot {
+    height: 34px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .strain-slot.is-quiet {
+    visibility: hidden;
+  }
+
+  .strain-bar {
+    height: 6px;
+    width: 100%;
+    border-radius: 999px;
+    background: linear-gradient(
+      90deg,
+      hsl(245, 84%, 48%) 0%,
+      hsl(184, 84%, 48%) 25%,
+      hsl(122, 84%, 48%) 50%,
+      hsl(61, 84%, 48%) 75%,
+      hsl(0, 84%, 48%) 100%
+    );
+    position: relative;
+  }
+
+  .strain-marker {
+    position: absolute;
+    top: -3px;
+    width: 2px;
+    height: 12px;
+    background: var(--ui-ink);
+    border-radius: 999px;
+    transform: translateX(-50%);
+  }
+
+  .strain-scale-labels {
+    position: relative;
+    height: 18px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .strain-peak-tag {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+
+  /* Pattern legend swatches */
+  .swatch-line {
+    display: inline-block;
+    width: 16px;
+    height: 0;
+    vertical-align: middle;
+  }
+
+  .swatch-m { border-top: 2px dashed #e5635d; }
+  .swatch-v { border-top: 2px dotted #62a0f6; }
+  .swatch-c { border-top: 2px solid #f5f3ee; }
+
+  .pattern-controls {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pattern-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .reset-btn {
+    appearance: none;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    background: var(--ui-wash);
+    border: 1px solid var(--ui-hair);
+    color: var(--ui-ink);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 140ms ease, border-color 140ms ease;
+  }
+
+  .reset-btn:hover {
+    background: var(--ui-wash-strong);
+    border-color: var(--ui-line);
+  }
+
+  /* Spec rows */
+  .spec-list {
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .spec-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .spec-row dt {
+    margin: 0;
+    color: var(--ui-muted);
+  }
+
+  .spec-row dd {
+    margin: 0;
+    color: var(--ui-ink);
+    text-align: right;
+  }
+
+  /* Distinct export actions: primary warm accent for 1:1 SVG, clean buttons for PDF/FOLD/OrigamiSim */
+  .action-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .action-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .action-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 10px;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  }
+
+  .action-primary {
+    background: var(--ui-accent);
+    border: 1px solid transparent;
+    color: var(--ui-accent-ink);
+  }
+
+  .action-primary:hover {
+    background: #f0ca94;
+  }
+
+  .action-secondary {
+    background: var(--ui-wash);
+    border: 1px solid var(--ui-hair);
+    color: var(--ui-ink);
+  }
+
+  .action-secondary:hover {
+    background: var(--ui-wash-strong);
+    border-color: var(--ui-line);
+  }
+
+  .is-hidden {
+    display: none !important;
+  }
+
+  /* Mobile layout: identical bottom-sheet height across Lit / Strain / Pattern -> zero tab shift under thumb */
+  @media (max-width: 767px) {
+    .mobile-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      background: linear-gradient(180deg, rgba(20, 20, 20, 0.94) 0%, rgba(20, 20, 20, 0) 100%);
+      pointer-events: none;
+    }
+
+    .inspector {
+      top: auto;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: auto;
+      max-height: none;
+      overflow: visible;
+      border-radius: 16px 16px 0 0 !important;
+      border-left: 0;
+      border-right: 0;
+      border-bottom: 0;
+      padding: 16px 16px max(24px, calc(16px + env(safe-area-inset-bottom)));
+      gap: 16px;
+    }
+
+    .desktop-only {
+      display: none !important;
+    }
+
+    .context-slot {
+      height: 196px;
+      gap: 12px;
+    }
+
+    .spec-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .spec-row {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+    }
+
+    .spec-row dd {
+      text-align: left;
+    }
+
+    .spec-row-strain {
+      display: none;
+    }
+
+    /* Four clean, separate action buttons (never styled like a segmented control) */
+    .action-stack {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      padding-top: 12px;
+    }
+
+    .action-row {
+      display: contents;
+    }
+
+    .action-link {
+      padding: 0 4px;
+    }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body class="bg-ground text-ink">
+  <div id="stage-3d" aria-label="Interactive 3D Le Klint 375 pleated lampshade"></div>
+  <div id="stage-2d" aria-label="2D crease pattern preview">
+    <canvas id="pattern-canvas"></canvas>
+  </div>
+
+  <!-- Phone top header: read-only over unobstructed dark space -->
+  <header class="mobile-top">
+    <span class="text-body font-semibold text-ink">Le Klint 375</span>
+    <span id="mobile-meta" class="text-meta font-normal text-muted">44 pleats · 0.00% strain</span>
+  </header>
+
+  <aside class="inspector rounded-xl shadow-sheet" aria-label="Shade controls">
+    <div class="desktop-only flex items-baseline justify-between gap-3">
+      <h1 class="m-0 text-body font-semibold text-ink">Le Klint 375</h1>
+      <span id="header-pleats" class="text-meta font-normal text-muted">44 pleats</span>
+    </div>
+
+    <!-- Primary switches: Base + View -->
+    <div class="flex flex-col gap-4">
+      <div class="seg rounded-lg" role="tablist" aria-label="Wooden base size">
+        <button id="base-small" class="seg-btn rounded-md text-meta font-semibold" role="tab" aria-selected="true" data-base="small">Small 4.75″</button>
+        <button id="base-large" class="seg-btn rounded-md text-meta font-normal" role="tab" aria-selected="false" data-base="large">Large 6.375″</button>
+      </div>
+
+      <div class="seg rounded-lg" role="tablist" aria-label="View mode">
+        <button id="view-lit" class="seg-btn rounded-md text-meta font-semibold" role="tab" aria-selected="true" data-view="lit">Lit</button>
+        <button id="view-strain" class="seg-btn rounded-md text-meta font-normal" role="tab" aria-selected="false" data-view="strain">Strain</button>
+        <button id="view-pattern" class="seg-btn rounded-md text-meta font-normal" role="tab" aria-selected="false" data-view="pattern">Pattern</button>
+      </div>
+    </div>
+
+    <!-- Fixed-height contextual controls slot (zero vertical jump across modes) -->
+    <div class="context-slot">
+      <!-- 3D controls (Lit & Strain) -->
+      <div id="controls-3d" class="flex flex-col gap-3">
+        <div class="flex flex-col gap-0">
+          <div class="flex items-baseline justify-between gap-2">
+            <label for="fold-slider" class="text-meta font-normal text-muted">Fold</label>
+            <span id="fold-readout" class="text-meta font-semibold text-ink">100%</span>
+          </div>
+          <div class="range-wrap">
+            <input id="fold-slider" class="fold-range" type="range" min="0" max="100" value="100" step="1" aria-label="Fold percentage">
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <span class="text-meta font-normal text-muted">Mesh</span>
+          <div class="seg rounded-lg" role="tablist" aria-label="Geometry mesh state">
+            <button id="mesh-exact" class="seg-btn rounded-md text-meta font-semibold" role="tab" aria-selected="true" data-mesh="exact">Exact</button>
+            <button id="mesh-physics" class="seg-btn rounded-md text-meta font-normal" role="tab" aria-selected="false" data-mesh="physics">Equilibrium</button>
+          </div>
+        </div>
+
+        <!-- Strain ramp occupies reserved fixed slot so switching Lit <-> Strain causes zero jump -->
+        <div id="legend-strain" class="strain-slot is-quiet">
+          <div class="strain-bar">
+            <div id="strain-marker" class="strain-marker"></div>
+          </div>
+          <div class="strain-scale-labels text-meta font-normal text-muted">
+            <span>0%</span>
+            <span id="strain-peak-label" class="strain-peak-tag text-ink font-semibold">0.59%</span>
+            <span>1.0%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2D Pattern controls (fills exact same slot height in Pattern mode) -->
+      <div id="controls-2d" class="pattern-controls is-hidden">
+        <div class="flex flex-col gap-3">
+          <div class="pattern-row text-meta font-normal text-muted">
+            <span class="flex items-center gap-2"><i class="swatch-line swatch-m"></i>Mountain</span>
+            <span class="flex items-center gap-2"><i class="swatch-line swatch-v"></i>Valley</span>
+            <span class="flex items-center gap-2"><i class="swatch-line swatch-c"></i>Cut</span>
+          </div>
+          <div class="pattern-row text-meta font-normal text-muted">
+            <span>Half-pleat</span>
+            <span id="spec-pleat-w" class="text-ink font-semibold">0.569″</span>
+          </div>
+          <div class="pattern-row text-meta font-normal text-muted">
+            <span>Zoom</span>
+            <span id="pattern-zoom-readout" class="text-ink font-semibold">100%</span>
+          </div>
+        </div>
+        <button id="pattern-reset" type="button" class="reset-btn rounded-md text-meta font-normal">Reset view</button>
+      </div>
+    </div>
+
+    <!-- Verified dimensions -->
+    <dl class="spec-list border-t border-hair pt-4">
+      <div class="spec-row">
+        <dt id="spec-shade-label" class="text-meta font-normal">Shade Ø × H</dt>
+        <dd id="spec-shade" class="text-meta font-semibold">12.57″ × 12.41″</dd>
+      </div>
+      <div class="spec-row">
+        <dt class="text-meta font-normal">Sheet W × H</dt>
+        <dd id="spec-sheet" class="text-meta font-semibold">50.05″ × 15.54″</dd>
+      </div>
+      <div class="spec-row">
+        <dt class="text-meta font-normal">Top ring Ø</dt>
+        <dd id="spec-ring" class="text-meta font-semibold">3.71″</dd>
+      </div>
+      <div class="spec-row spec-row-strain">
+        <dt class="text-meta font-normal">Axial strain</dt>
+        <dd id="spec-strain" class="text-meta font-semibold">0.00% exact</dd>
+      </div>
+    </dl>
+
+    <!-- Export actions -->
+    <div class="action-stack border-t border-hair pt-4" role="toolbar" aria-label="Downloads">
+      <div class="action-row">
+        <a id="dl-svg" class="action-link action-primary rounded-md text-meta font-semibold" href="downloads/klint_small_pattern.svg" download>1:1 SVG</a>
+        <a id="dl-pdf" class="action-link action-secondary rounded-md text-meta font-semibold" href="downloads/klint_small_tiled_letter.pdf" download>1:1 PDF</a>
+      </div>
+      <div class="action-row">
+        <a id="dl-fold" class="action-link action-secondary rounded-md text-meta font-normal" href="downloads/klint_small_flat.fold" download>FOLD</a>
+        <a id="ext-sim" class="action-link action-secondary rounded-md text-meta font-normal" href="https://origamisimulator.org/" target="_blank" rel="noopener">Origami ↗</a>
+      </div>
+    </div>
+  </aside>
+
+  <script src="vendor/ui/smooth-corners.js"></script>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // ---------- State ----------
+    const params = new URLSearchParams(window.location.search);
+    const state = {
+      base: params.get('base') === 'large' ? 'large' : 'small',
+      view: ['lit', 'strain', 'pattern'].includes(params.get('view')) ? params.get('view') : 'lit',
+      mesh: params.get('mesh') === 'physics' ? 'physics' : (params.get('view') === 'strain' ? 'physics' : 'exact'),
+      fold: Math.max(0, Math.min(100, Number(params.get('fold') ?? 100))),
+      data: null,
+    };
+
+    const STRAIN_CLIP_PCT = 1.0;
+
+    // ---------- DOM refs ----------
+    const stage3d = document.getElementById('stage-3d');
+    const stage2d = document.getElementById('stage-2d');
+    const patternCanvas = document.getElementById('pattern-canvas');
+    const foldSlider = document.getElementById('fold-slider');
+    const foldReadout = document.getElementById('fold-readout');
+    const controls3d = document.getElementById('controls-3d');
+    const controls2d = document.getElementById('controls-2d');
+    const legendStrain = document.getElementById('legend-strain');
+    const strainMarker = document.getElementById('strain-marker');
+    const strainPeakLabel = document.getElementById('strain-peak-label');
+    const zoomReadout = document.getElementById('pattern-zoom-readout');
+
+    // ---------- Three.js setup ----------
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.04;
+    stage3d.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x141414);
+
+    const camera = new THREE.PerspectiveCamera(34, window.innerWidth / window.innerHeight, 0.1, 380);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.enablePan = false;
+    controls.minDistance = 12;
+    controls.maxDistance = 170;
+    controls.maxPolarAngle = Math.PI * 0.54;
+
+    // Studio lighting for turned walnut base & rotary dimmer
+    const ambientLight = new THREE.AmbientLight(0xfff1dc, 0.72);
+    scene.add(ambientLight);
+
+    const keyLight = new THREE.DirectionalLight(0xfff5e6, 1.9);
+    keyLight.position.set(16, 22, 20);
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight(0xcdd8ea, 0.65);
+    fillLight.position.set(-18, 12, 14);
+    scene.add(fillLight);
+
+    const rimLight = new THREE.DirectionalLight(0xffdfb6, 1.05);
+    rimLight.position.set(-6, 14, -22);
+    scene.add(rimLight);
+
+    const lampSpillLight = new THREE.PointLight(0xffc97e, 30, 38, 1.5);
+    scene.add(lampSpillLight);
+
+    // Subtle dark matte tabletop with crisp contact shadow + dithered warm bounce halo
+    const tableMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      uniforms: {
+        uGlowColor: { value: new THREE.Color(0xffc778) },
+        uGlowStrength: { value: 0.22 },
+        uBaseRadius: { value: 2.66 },
+      },
+      vertexShader: `
+        varying vec2 vXZ;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vXZ = wp.xz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uGlowColor;
+        uniform float uGlowStrength;
+        uniform float uBaseRadius;
+        varying vec2 vXZ;
+        float hash12(vec2 p) {
+          vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+          p3 += dot(p3, p3.yzx + 33.33);
+          return fract((p3.x + p3.y) * p3.z);
+        }
+        void main() {
+          float r = length(vXZ);
+          float contactAO = 1.0 - smoothstep(uBaseRadius * 0.96, uBaseRadius * 1.24, r);
+          float outerMask = smoothstep(uBaseRadius * 1.02, uBaseRadius * 1.50, r);
+          float halo = exp(-pow(r / (uBaseRadius * 3.6), 1.85)) * uGlowStrength * outerMask;
+          float dither = (hash12(gl_FragCoord.xy) - 0.5) / 255.0;
+          vec3 col = mix(vec3(0.015), uGlowColor * 0.62, clamp(halo * 4.8, 0.0, 1.0)) + dither;
+          float alpha = clamp(contactAO * 0.84 + halo * 1.45, 0.0, 0.88);
+          gl_FragColor = vec4(col, alpha);
+        }
+      `,
+    });
+    const tablePlane = new THREE.Mesh(new THREE.PlaneGeometry(180, 180), tableMat);
+    tablePlane.rotation.x = -Math.PI / 2;
+    tablePlane.position.y = -0.008;
+    scene.add(tablePlane);
+
+    const lampRoot = new THREE.Group();
+    scene.add(lampRoot);
+
+    const baseGroup = new THREE.Group();
+    lampRoot.add(baseGroup);
+
+    // ---------- Procedural satin American walnut texture ----------
+    function createWalnutTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#6f482d';
+      ctx.fillRect(0, 0, 512, 512);
+
+      for (let y = 0; y < 512; y++) {
+        const wave = Math.sin(y * 0.05) * 0.52 + Math.sin(y * 0.16 + 1.1) * 0.30 + Math.sin(y * 0.39) * 0.18;
+        const v = Math.floor(92 + wave * 28);
+        ctx.fillStyle = `rgb(${v + 30}, ${Math.floor(v * 0.66 + 15)}, ${Math.floor(v * 0.41 + 8)})`;
+        ctx.fillRect(0, y, 512, 1);
+      }
+      for (let i = 0; i < 720; i++) {
+        const rx = Math.abs((Math.sin(i * 12.9898) * 43758.5453) % 1) * 512;
+        const ry = Math.abs((Math.sin(i * 78.233) * 43758.5453) % 1) * 512;
+        const len = 22 + (i % 54);
+        ctx.fillStyle = i % 3 === 0 ? 'rgba(34, 18, 10, 0.30)' : 'rgba(176, 124, 82, 0.22)';
+        ctx.fillRect(rx, ry, len, 1.4);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    const walnutTex = createWalnutTexture();
+    const walnutMat = new THREE.MeshStandardMaterial({ map: walnutTex, roughness: 0.44, metalness: 0.05 });
+    const walnutDarkMat = new THREE.MeshStandardMaterial({ map: walnutTex, color: 0x9b7e68, roughness: 0.62, metalness: 0.03 });
+    const brassCollarMat = new THREE.MeshStandardMaterial({ color: 0xb99862, roughness: 0.34, metalness: 0.72 });
+    const retainerRingMat = new THREE.MeshStandardMaterial({ color: 0xdccaa8, roughness: 0.42, metalness: 0.32 });
+    const socketMat = new THREE.MeshStandardMaterial({ color: 0x222120, roughness: 0.42, metalness: 0.18 });
+    const cordMat = new THREE.MeshStandardMaterial({ color: 0x2b2a28, roughness: 0.72, metalness: 0.06 });
+    const bulbMat = new THREE.MeshStandardMaterial({
+      color: 0xfff3de,
+      emissive: new THREE.Color(0xffc97a),
+      emissiveIntensity: 2.0,
+      roughness: 0.28,
+    });
+
+    let topRingMesh = null;
+
+    // ---------- Realistic turned walnut base matching Ben's photos ----------
+    function rebuildWoodenBase(spec) {
+      while (baseGroup.children.length) {
+        const ch = baseGroup.children[0];
+        if (ch.geometry) ch.geometry.dispose();
+        baseGroup.remove(ch);
+      }
+      const rIn = spec.base.inner_diameter * 0.5 + 0.05;
+      const wall = 0.28;
+      const rOut = rIn + wall;
+      const h = spec.base.wood_height;
+      const lip = spec.base.lip_depth;
+      const floorY = Math.max(0.22, h - lip - 0.08);
+
+      const pts = [
+        new THREE.Vector2(0.001, 0.0),
+        new THREE.Vector2(rOut - 0.05, 0.0),
+        new THREE.Vector2(rOut, 0.05),
+        new THREE.Vector2(rOut, h - 0.06),
+        new THREE.Vector2(rOut - 0.05, h),
+        new THREE.Vector2(rIn + 0.05, h),
+        new THREE.Vector2(rIn, h - 0.05),
+        new THREE.Vector2(rIn, floorY),
+        new THREE.Vector2(0.001, floorY),
+      ];
+      baseGroup.add(new THREE.Mesh(new THREE.LatheGeometry(pts, 72), walnutMat));
+
+      const floorDisk = new THREE.Mesh(new THREE.CircleGeometry(rIn - 0.01, 48), walnutDarkMat);
+      floorDisk.rotation.x = -Math.PI / 2;
+      floorDisk.position.y = floorY + 0.004;
+      baseGroup.add(floorDisk);
+
+      // Turned wooden side rotary dimmer knob with brass collar
+      const knobAngle = -0.30;
+      const collarGeo = new THREE.CylinderGeometry(0.24, 0.26, 0.14, 24);
+      collarGeo.rotateZ(Math.PI / 2);
+      const collar = new THREE.Mesh(collarGeo, brassCollarMat);
+      collar.position.set(Math.cos(knobAngle) * (rOut + 0.04), h * 0.50, Math.sin(knobAngle) * (rOut + 0.04));
+      collar.rotation.y = -knobAngle;
+      baseGroup.add(collar);
+
+      const knobProfile = [
+        new THREE.Vector2(0.001, 0.0),
+        new THREE.Vector2(0.32, 0.0),
+        new THREE.Vector2(0.35, 0.05),
+        new THREE.Vector2(0.34, 0.44),
+        new THREE.Vector2(0.29, 0.50),
+        new THREE.Vector2(0.001, 0.50),
+      ];
+      const knobGeo = new THREE.LatheGeometry(knobProfile, 32);
+      knobGeo.rotateZ(-Math.PI / 2);
+      const knob = new THREE.Mesh(knobGeo, walnutMat);
+      knob.position.set(Math.cos(knobAngle) * (rOut + 0.09), h * 0.50, Math.sin(knobAngle) * (rOut + 0.09));
+      knob.rotation.y = -knobAngle;
+      baseGroup.add(knob);
+
+      // E26 socket + glowing frosted A19 LED bulb inside
+      const socketH = 1.15;
+      const socket = new THREE.Mesh(new THREE.CylinderGeometry(0.74, 0.78, socketH, 32), socketMat);
+      socket.position.y = floorY + socketH * 0.45;
+      baseGroup.add(socket);
+
+      const bulbBaseY = floorY + socketH * 0.85;
+      const bulbStem = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.70, 0.75, 24), bulbMat);
+      bulbStem.position.y = bulbBaseY + 0.35;
+      baseGroup.add(bulbStem);
+
+      const bulbSphere = new THREE.Mesh(new THREE.SphereGeometry(1.18, 32, 24), bulbMat);
+      bulbSphere.scale.set(1, 1.12, 1);
+      bulbSphere.position.y = bulbBaseY + 1.45;
+      baseGroup.add(bulbSphere);
+
+      // Architectural 1:1 top retainer ring seated inside top opening
+      const ringR = spec.dimensions.top_opening_diameter * 0.5 - 0.12;
+      const ringGeo = new THREE.TorusGeometry(ringR, 0.065, 14, 64);
+      ringGeo.rotateX(Math.PI / 2);
+      topRingMesh = new THREE.Mesh(ringGeo, retainerRingMat);
+      topRingMesh.position.y = floorY + spec.dimensions.shade_height - 0.16;
+      baseGroup.add(topRingMesh);
+
+      // Braided fabric cord extending cleanly off-frame to the right
+      const cordCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0.14, -(rOut - 0.05)),
+        new THREE.Vector3(0.4, 0.13, -(rOut + 2.4)),
+        new THREE.Vector3(3.4, 0.13, -(rOut + 5.8)),
+        new THREE.Vector3(10.8, 0.13, -(rOut + 7.6)),
+        new THREE.Vector3(24.0, 0.13, -(rOut + 8.8)),
+        new THREE.Vector3(44.0, 0.13, -(rOut + 9.4)),
+      ]);
+      baseGroup.add(new THREE.Mesh(new THREE.TubeGeometry(cordCurve, 48, 0.12, 10, false), cordMat));
+
+      const bulbWorldY = bulbSphere.position.y;
+      lampSpillLight.position.set(0, h + 1.6, 0.4);
+      tableMat.uniforms.uBaseRadius.value = rOut;
+      return { floorY, bulbWorldY };
+    }
+
+    // ---------- Warmly illuminated translucent Le Klint paper shader (luminous cream belly, crisp warm-shadowed facets, zero blowout) ----------
+    const litPaperMat = new THREE.ShaderMaterial({
+      side: THREE.DoubleSide,
+      uniforms: {
+        uBulbPos: { value: new THREE.Vector3(0, 4.5, 0) },
+        uShadeHeight: { value: 12.4 },
+        uShadeRadius: { value: 6.3 },
+        uKeyDir: { value: new THREE.Vector3(0.64, 0.56, 0.52).normalize() },
+        uFillDir: { value: new THREE.Vector3(-0.74, 0.30, 0.60).normalize() },
+        uRimDir: { value: new THREE.Vector3(-0.30, 0.50, -0.81).normalize() },
+        uFoldAmt: { value: 1.0 },
+      },
+      vertexShader: `
+        attribute float aDepth;
+        varying vec3 vWorldPos;
+        varying vec3 vNormalW;
+        varying float vDepth;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          vNormalW = normalize(mat3(modelMatrix) * normal);
+          vDepth = aDepth;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uBulbPos;
+        uniform float uShadeHeight;
+        uniform float uShadeRadius;
+        uniform vec3 uKeyDir;
+        uniform vec3 uFillDir;
+        uniform vec3 uRimDir;
+        uniform float uFoldAmt;
+        varying vec3 vWorldPos;
+        varying vec3 vNormalW;
+        varying float vDepth;
+
+        void main() {
+          vec3 N = normalize(gl_FrontFacing ? vNormalW : -vNormalW);
+          vec3 V = normalize(cameraPosition - vWorldPos);
+
+          // Warm cream Danish lampshade foil (never cold grey cardboard)
+          vec3 paperIvory = vec3(0.95, 0.90, 0.81);
+          vec3 bulbGlowCol = vec3(1.00, 0.82, 0.54);
+          vec3 valleyGlowCol = vec3(1.00, 0.74, 0.42);
+
+          // Strong directional facet contrast so every alternating pleat reads clearly across the lit belly
+          float keyDiff = max(dot(N, uKeyDir), 0.0);
+          float fillDiff = max(dot(N, uFillDir), 0.0);
+          float rimDiff = max(dot(N, uRimDir), 0.0);
+
+          // Physical 2700K internal LED subsurface transmission
+          vec3 toBulb = uBulbPos - vWorldPos;
+          float dBulb = length(toBulb) / max(uShadeRadius, 1.0);
+          vec3 Lbulb = normalize(toBulb);
+
+          // Radial & vertical falloff: brightest warm amber-cream across the belly around the bulb, tapering to soft ivory toward rims
+          float radialFalloff = 1.0 / (0.60 + 0.65 * dBulb * dBulb);
+          float yNorm = (vWorldPos.y - uBulbPos.y) / max(uShadeHeight * 0.60, 1.0);
+          float verticalCore = exp(-0.95 * yNorm * yNorm);
+
+          // Modulate transmission gently by facet angle so lit pleats keep crisp sculptural relief
+          float facetRelief = 0.56 + 0.44 * (0.65 * keyDiff + 0.35 * abs(dot(N, Lbulb)));
+          float transAmt = radialFalloff * (0.48 + 0.62 * verticalCore) * facetRelief * mix(0.28, 1.0, uFoldAmt);
+
+          // Warm ambient + studio key/fill + rich inner-valley warm bounce (eliminates cold grey shadows)
+          float ridgeAO = mix(0.82, 1.0, vDepth);
+          vec3 studioLit = paperIvory * (0.24 + 0.52 * keyDiff + 0.16 * fillDiff + 0.14 * rimDiff) * ridgeAO;
+          vec3 innerBounce = valleyGlowCol * (1.0 - vDepth) * (0.22 + 0.24 * verticalCore) * uFoldAmt;
+          vec3 transmitted = bulbGlowCol * transAmt * 0.72;
+
+          vec3 col = studioLit + transmitted + innerBounce;
+          // Filmic soft shoulder keeps highlights creamy warm (#f8ebd2) without clipping pleats to flat white
+          col = (col * (1.0 + col * 0.12)) / (1.0 + col * 0.42);
+
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+    });
+
+    // toneMapped: false so vertex colors match the CSS strain colorbar 1:1!
+    const strainMat = new THREE.MeshBasicMaterial({
+      vertexColors: true,
+      side: THREE.DoubleSide,
+      toneMapped: false,
+      polygonOffset: true,
+      polygonOffsetFactor: 1,
+      polygonOffsetUnits: 1,
+    });
+
+    const wireMat = new THREE.LineBasicMaterial({
+      color: 0x0c0c0c,
+      transparent: true,
+      opacity: 0.22,
+    });
+
+    let shadeMesh = null;
+    let shadeEdges = null;
+    let baseMeta = { floorY: 1.10, bulbWorldY: 3.5 };
+    let currentShadeWidth = 12.6;
+
+    function smoothstep(edge0, edge1, x) {
+      const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+      return t * t * (3 - 2 * t);
+    }
+
+    // Exact 1:1 match with CSS .strain-bar (hue 245 deg -> 0 deg, s=84%, l=48%)
+    function strainToRGB(strainPct, outColor) {
+      const clipped = Math.min(Math.max(strainPct, 0), STRAIN_CLIP_PCT);
+      const hue = (1 - clipped / STRAIN_CLIP_PCT) * (245 / 360);
+      outColor.setHSL(hue, 0.84, 0.48);
+    }
+
+    function rebuildShadeGeometry() {
+      const spec = state.data.bases[state.base];
+      const unit = spec.unit;
+      const nPleats = spec.dimensions.n_pleats;
+      const nColsCells = 2 * nPleats;
+      const nColsVerts = nColsCells + 1;
+      const nBands = spec.dimensions.n_bands;
+      const nRows = nBands + 1;
+      const w = spec.dimensions.half_pleat_width;
+      const stripW = spec.dimensions.strip_width;
+
+      const usePhysics = state.mesh === 'physics';
+      const r0 = usePhysics ? unit.eq_r0 : unit.r0_3d;
+      const z0 = usePhysics ? unit.eq_z0 : unit.z0_3d;
+      const r1 = usePhysics ? unit.eq_r1 : unit.r1_3d;
+      const z1 = usePhysics ? unit.eq_z1 : unit.z1_3d;
+      const uFlat = unit.u_flat;
+      const vFlat = unit.v_flat;
+      const diagType = unit.diag_type;
+      const col1IsM = unit.col1_is_mountain;
+
+      const eqRow = Math.floor(nBands / 2);
+      const rEq = 0.5 * (r0[eqRow] + r1[eqRow]);
+
+      const t = state.fold / 100.0;
+      const pleatT = smoothstep(0.0, 0.78, t);
+      const wrapT = smoothstep(0.06, 1.0, t);
+
+      const liftY = (1 - smoothstep(0.65, 1.0, t)) * (spec.base.lip_depth + 0.95);
+      const yOffset = baseMeta.floorY + liftY;
+
+      const flatPos = new Float32Array(nColsVerts * nRows * 2);
+      const currPos = new Float32Array(nColsVerts * nRows * 3);
+      const fullPos = new Float32Array(nColsVerts * nRows * 3);
+      const vertDepth = new Float32Array(nColsVerts * nRows);
+
+      const cMid = nPleats;
+      let minX = 1e9, maxX = -1e9;
+      let sumZ = 0, cntZ = 0;
+
+      for (let c = 0; c < nColsVerts; c++) {
+        const isOdd = (c % 2) === 1;
+        const s = (c - cMid) / nPleats;
+        const xFlat = (c - cMid) * w;
+        const angFull = s * Math.PI;
+        const cosFull = Math.cos(angFull);
+        const sinFull = Math.sin(angFull);
+
+        for (let k = 0; k < nRows; k++) {
+          const idx = c * nRows + k;
+          const yFlat = isOdd ? vFlat[k] : uFlat[k];
+          flatPos[2 * idx] = xFlat;
+          flatPos[2 * idx + 1] = yFlat;
+
+          const r3 = isOdd ? r1[k] : r0[k];
+          const z3 = isOdd ? z1[k] : z0[k];
+
+          fullPos[3 * idx] = r3 * sinFull;
+          fullPos[3 * idx + 1] = z3 + baseMeta.floorY;
+          fullPos[3 * idx + 2] = r3 * cosFull;
+
+          const dr = pleatT * (r3 - rEq);
+          const yCur = yFlat + (z3 - yFlat) * pleatT + yOffset;
+          const arcHalf = (stripW * 0.5) + (Math.PI * rEq - stripW * 0.5) * pleatT;
+
+          let xCur, zCur;
+          if (wrapT < 1e-4) {
+            xCur = s * arcHalf;
+            zCur = rEq + dr;
+          } else {
+            const ang = s * Math.PI * wrapT;
+            const rRef = arcHalf / (Math.PI * wrapT);
+            xCur = (rRef + dr) * Math.sin(ang);
+            zCur = rEq - rRef * (1.0 - Math.cos(ang)) + dr * Math.cos(ang);
+          }
+          currPos[3 * idx] = xCur;
+          currPos[3 * idx + 1] = yCur;
+          currPos[3 * idx + 2] = zCur;
+          sumZ += zCur;
+          cntZ++;
+
+          if (xCur < minX) minX = xCur;
+          if (xCur > maxX) maxX = xCur;
+
+          const bRef = Math.min(k, nBands - 1);
+          const isM = isOdd ? col1IsM[bRef] : !col1IsM[bRef];
+          vertDepth[idx] = isM ? 1.0 : 0.0;
+        }
+      }
+
+      // Re-center unfolding sheet around (0, y, 0) so at 0..99% fold it stays centered directly over the walnut base
+      const meanZ = sumZ / cntZ;
+      for (let i = 0; i < cntZ; i++) {
+        currPos[3 * i + 2] -= meanZ;
+      }
+      currentShadeWidth = maxX - minX;
+
+      const nTris = nColsCells * nBands * 2;
+      const positions = new Float32Array(nTris * 9);
+      const depths = new Float32Array(nTris * 3);
+      const colors = new Float32Array(nTris * 9);
+      const tmpColor = new THREE.Color();
+      const edgeCoords = [];
+
+      const dist2 = (ia, ib) => Math.hypot(
+        flatPos[2 * ib] - flatPos[2 * ia],
+        flatPos[2 * ib + 1] - flatPos[2 * ia + 1]
+      );
+      const dist3 = (arr, ia, ib) => Math.hypot(
+        arr[3 * ib] - arr[3 * ia],
+        arr[3 * ib + 1] - arr[3 * ia + 1],
+        arr[3 * ib + 2] - arr[3 * ia + 2]
+      );
+
+      let pPtr = 0;
+      let dPtr = 0;
+      let cPtr = 0;
+      let maxObservedStrainPct = 0;
+
+      const strainSource = t > 0.999 ? fullPos : currPos;
+
+      for (let c = 0; c < nColsCells; c++) {
+        const isOddLeft = (c % 2) === 1;
+        for (let b = 0; b < nBands; b++) {
+          const v00 = c * nRows + b;
+          const v10 = (c + 1) * nRows + b;
+          const v11 = (c + 1) * nRows + (b + 1);
+          const v01 = c * nRows + (b + 1);
+
+          const pushEdge = (ia, ib) => {
+            edgeCoords.push(
+              currPos[3 * ia], currPos[3 * ia + 1], currPos[3 * ia + 2],
+              currPos[3 * ib], currPos[3 * ib + 1], currPos[3 * ib + 2]
+            );
+          };
+          pushEdge(v00, v01);
+          pushEdge(v00, v10);
+          if (b === nBands - 1) pushEdge(v01, v11);
+          if (c === nColsCells - 1) pushEdge(v10, v11);
+
+          const use0011 = !isOddLeft ? (diagType[b] === 0) : (diagType[b] === 1);
+          const tris = use0011
+            ? [[v00, v10, v11], [v00, v11, v01]]
+            : [[v00, v10, v01], [v10, v11, v01]];
+
+          for (const [ia, ib, ic] of tris) {
+            for (const vi of [ia, ib, ic]) {
+              positions[pPtr++] = currPos[3 * vi];
+              positions[pPtr++] = currPos[3 * vi + 1];
+              positions[pPtr++] = currPos[3 * vi + 2];
+              depths[dPtr++] = vertDepth[vi];
+            }
+
+            const s1 = Math.abs(dist3(strainSource, ia, ib) - dist2(ia, ib)) / dist2(ia, ib);
+            const s2 = Math.abs(dist3(strainSource, ib, ic) - dist2(ib, ic)) / dist2(ib, ic);
+            const s3 = Math.abs(dist3(strainSource, ic, ia) - dist2(ic, ia)) / dist2(ic, ia);
+            const triMaxPct = Math.max(s1, s2, s3) * 100.0;
+            if (triMaxPct > maxObservedStrainPct) maxObservedStrainPct = triMaxPct;
+
+            strainToRGB(triMaxPct, tmpColor);
+            for (let k = 0; k < 3; k++) {
+              colors[cPtr++] = tmpColor.r;
+              colors[cPtr++] = tmpColor.g;
+              colors[cPtr++] = tmpColor.b;
+            }
+          }
+        }
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geo.setAttribute('aDepth', new THREE.BufferAttribute(depths, 1));
+      geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      geo.computeVertexNormals();
+
+      const edgeGeo = new THREE.BufferGeometry();
+      edgeGeo.setAttribute('position', new THREE.Float32BufferAttribute(edgeCoords, 3));
+
+      if (shadeMesh) {
+        shadeMesh.geometry.dispose();
+        shadeMesh.geometry = geo;
+      } else {
+        shadeMesh = new THREE.Mesh(geo, litPaperMat);
+        lampRoot.add(shadeMesh);
+      }
+
+      if (shadeEdges) {
+        shadeEdges.geometry.dispose();
+        shadeEdges.geometry = edgeGeo;
+      } else {
+        shadeEdges = new THREE.LineSegments(edgeGeo, wireMat);
+        lampRoot.add(shadeEdges);
+      }
+
+      const shH = usePhysics ? spec.verification.eq_height_in : spec.dimensions.shade_height;
+      const shR = 0.5 * (usePhysics ? spec.verification.eq_max_diameter_in : spec.dimensions.shade_max_diameter);
+      litPaperMat.uniforms.uBulbPos.value.set(0, baseMeta.floorY + shH * 0.45, 0);
+      litPaperMat.uniforms.uShadeHeight.value = shH;
+      litPaperMat.uniforms.uShadeRadius.value = shR;
+      litPaperMat.uniforms.uFoldAmt.value = pleatT;
+
+      if (topRingMesh) {
+        topRingMesh.visible = t > 0.94;
+        topRingMesh.position.y = baseMeta.floorY + shH - 0.14;
+      }
+
+      shadeMesh.material = state.view === 'strain' ? strainMat : litPaperMat;
+      shadeEdges.visible = state.view === 'strain';
+      tableMat.uniforms.uGlowStrength.value = state.view === 'lit' ? 0.22 * (0.35 + 0.65 * pleatT) : 0.0;
+
+      const displayPeak = t > 0.999
+        ? (usePhysics ? spec.verification.max_axial_strain_pct : 0.00)
+        : maxObservedStrainPct;
+      const markerPct = Math.min(100, Math.max(0, (displayPeak / STRAIN_CLIP_PCT) * 100));
+      strainMarker.style.left = `${markerPct}%`;
+      const labelPct = Math.min(82, Math.max(18, markerPct));
+      strainPeakLabel.style.left = `${labelPct}%`;
+      strainPeakLabel.textContent = `${displayPeak.toFixed(2)}%`;
+    }
+
+    // ---------- Shared physical-scale camera framing ----------
+    function frameCamera(immediate = false) {
+      if (!state.data) return;
+      const largeSpec = state.data.bases.large;
+      const activeSpec = state.data.bases[state.base];
+      const fullW = window.innerWidth;
+      const fullH = window.innerHeight;
+      const isMobile = fullW < 768;
+
+      const vFovRad = THREE.MathUtils.degToRad(camera.fov);
+      const tanHalfV = Math.tan(vFovRad * 0.5);
+      const tanHalfH = tanHalfV * (fullW / fullH);
+
+      const refH = largeSpec.dimensions.shade_height + largeSpec.base.wood_height;
+      const refD = largeSpec.dimensions.shade_max_diameter;
+      const activeH = activeSpec.dimensions.shade_height + activeSpec.base.wood_height;
+      const fitW = Math.max(refD, currentShadeWidth);
+
+      let targetDist;
+      if (isMobile) {
+        const dockEl = document.querySelector('.inspector');
+        const dockH = dockEl ? dockEl.getBoundingClientRect().height : fullH * 0.48;
+        const topBarH = 48;
+        const openH = Math.max(200, fullH - dockH - topBarH);
+        const openFraction = openH / fullH;
+
+        const distForH = (activeH * 0.66) / (tanHalfV * openFraction);
+        const distForW = (Math.max(activeSpec.dimensions.shade_max_diameter, currentShadeWidth) * 0.68) / tanHalfH;
+        targetDist = Math.max(distForH, distForW);
+
+        const openCenterY = topBarH + openH * 0.5;
+        const offsetY = fullH * 0.5 - openCenterY;
+        camera.setViewOffset(fullW, fullH, 0, offsetY, fullW, fullH);
+      } else {
+        const openW = Math.max(400, fullW - 352);
+        const openWFraction = openW / fullW;
+        const distForH = (refH * 0.72) / tanHalfV;
+        const distForW = (fitW * 0.68) / (tanHalfH * openWFraction);
+        targetDist = Math.max(distForH, distForW);
+
+        const openCenterX = 336 + openW * 0.5;
+        const offsetX = fullW * 0.5 - openCenterX;
+        camera.setViewOffset(fullW, fullH, offsetX, 0, fullW, fullH);
+      }
+
+      const targetY = activeH * 0.47;
+      controls.target.set(0, targetY, 0);
+
+      if (immediate) {
+        const elev = 0.19;
+        const azim = 0.34;
+        camera.position.set(
+          Math.sin(azim) * Math.cos(elev) * targetDist,
+          targetY + Math.sin(elev) * targetDist,
+          Math.cos(azim) * Math.cos(elev) * targetDist
+        );
+        controls.update();
+      } else {
+        const dir = camera.position.clone().sub(controls.target).normalize();
+        if (dir.lengthSq() < 0.01) dir.set(0.32, 0.19, 0.92).normalize();
+        camera.position.copy(controls.target).addScaledVector(dir, targetDist);
+        controls.update();
+      }
+    }
+
+    // ---------- 2D Crease Pattern Canvas Renderer (with magnified detail inset on BOTH desktop & mobile) ----------
+    const patCam = { scale: 1, tx: 0, ty: 0, dragging: false, lastX: 0, lastY: 0, inited: false };
+
+    function resetPatternCamera() {
+      patCam.scale = 1;
+      patCam.tx = 0;
+      patCam.ty = 0;
+      patCam.inited = true;
+      zoomReadout.textContent = '100%';
+    }
+
+    function drawPattern2D() {
+      if (!state.data || state.view !== 'pattern') return;
+      const spec = state.data.bases[state.base];
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cssW = window.innerWidth;
+      const cssH = window.innerHeight;
+      patternCanvas.width = Math.round(cssW * dpr);
+      patternCanvas.height = Math.round(cssH * dpr);
+
+      const ctx = patternCanvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = '#141414';
+      ctx.fillRect(0, 0, cssW, cssH);
+
+      const isMobile = cssW < 768;
+      const dockEl = document.querySelector('.inspector');
+      const dockH = isMobile && dockEl ? dockEl.getBoundingClientRect().height : 0;
+
+      const padL = isMobile ? 20 : 352;
+      const padR = isMobile ? 20 : 44;
+      const padT = isMobile ? 54 : 48;
+      const padB = isMobile ? dockH + 16 : 48;
+      const availW = Math.max(120, cssW - padL - padR);
+      const availH = Math.max(140, cssH - padT - padB);
+
+      const unit = spec.unit;
+      const nPleats = spec.dimensions.n_pleats;
+      const nCols = 2 * nPleats;
+      const nBands = spec.dimensions.n_bands;
+      const w = spec.dimensions.half_pleat_width;
+      const stripW = spec.dimensions.strip_width;
+      const stripH = spec.dimensions.strip_height;
+      const ringD = spec.dimensions.top_opening_diameter;
+      const tabW = 0.65 * w;
+      const uFlat = unit.u_flat;
+      const vFlat = unit.v_flat;
+      const col1IsM = unit.col1_is_mountain;
+
+      ctx.font = '400 13px -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif';
+
+      if (isMobile) {
+        // Upper band: full flat strip with orientation labels
+        const stripBoxH = availH * 0.34;
+        const baseScale = Math.min((availW - 8) / (tabW + stripW), stripBoxH / stripH);
+        const scale = baseScale * patCam.scale;
+        const stripCenterX = padL + availW * 0.5 + patCam.tx;
+        const stripTopY = padT + 22 + patCam.ty;
+        const ox = stripCenterX - (stripW * 0.5 - tabW * 0.35) * scale;
+        const oy = stripTopY + stripH * scale;
+        const toX = (xIn) => ox + xIn * scale;
+        const toY = (yIn) => oy - yIn * scale;
+
+        drawStripPattern(ctx, toX, toY, scale, stripW, stripH, tabW, w, nCols, nBands, uFlat, vFlat, col1IsM, 0.72);
+
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#b8b5ad';
+        ctx.textAlign = 'center';
+        ctx.fillText(`Top · ${stripW.toFixed(2)}″ × ${stripH.toFixed(2)}″`, toX(stripW * 0.5), stripTopY - 8);
+        ctx.fillText(`Bottom · ${spec.base.inner_diameter.toFixed(2)}″ base`, toX(stripW * 0.5), oy + 16);
+
+        // Lower band: 4-pleat magnified detail on left + 1:1 top ring on right (fills open viewport cleanly!)
+        const lowerTop = oy + 36;
+        const lowerH = Math.max(96, padT + availH - lowerTop - 16);
+        const detPleats = 4;
+        const detCols = detPleats * 2;
+        const detWIn = detCols * w;
+        const detScale = Math.min((availW * 0.44) / detWIn, (lowerH - 22) / stripH);
+        const detWpx = detWIn * detScale;
+        const detHpx = stripH * detScale;
+        const detLeft = padL + availW * 0.27 - detWpx * 0.5;
+        const detBot = lowerTop + 18 + detHpx;
+
+        drawStripPattern(
+          ctx,
+          (xIn) => detLeft + xIn * detScale,
+          (yIn) => detBot - yIn * detScale,
+          detScale, detWIn, stripH, 0, w, detCols, nBands, uFlat, vFlat, col1IsM, 1.35, true
+        );
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#b8b5ad';
+        ctx.textAlign = 'center';
+        ctx.fillText('4-pleat detail', detLeft + detWpx * 0.5, lowerTop + 10);
+
+        const ringCenterX = padL + availW * 0.76;
+        const ringCenterY = lowerTop + 18 + detHpx * 0.46;
+        const ringR = Math.max(22, Math.min(36, lowerH * 0.27));
+        const ringInR = ringR * Math.max(0.42, 1 - 0.7 / ringD);
+        drawTopRing(ctx, ringCenterX, ringCenterY, ringR, ringInR, `${ringD.toFixed(2)}″ Ø ring`);
+        return;
+      }
+
+      // Desktop layout: full sheet + top ring on upper half, 5-pleat detail inset on lower half
+      const ringGap = 2.8;
+      const totalW = tabW + stripW + ringGap + ringD;
+      const topRowAvailH = availH * 0.48;
+      const baseScale = Math.min(availW / totalW, (topRowAvailH - 56) / Math.max(stripH, ringD));
+      const scale = baseScale * patCam.scale;
+
+      const cx = padL + availW * 0.5 + patCam.tx;
+      const topCenterY = padT + topRowAvailH * 0.52 + patCam.ty;
+      const ox = cx - (totalW * 0.5 - tabW) * scale;
+      const oy = topCenterY + (stripH * 0.5) * scale;
+      const toX = (xIn) => ox + xIn * scale;
+      const toY = (yIn) => oy - yIn * scale;
+
+      drawStripPattern(ctx, toX, toY, scale, stripW, stripH, tabW, w, nCols, nBands, uFlat, vFlat, col1IsM, 1.0);
+
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#b8b5ad';
+      ctx.textAlign = 'center';
+      ctx.fillText(`Top rim (${ringD.toFixed(2)}″ Ø) · Sheet ${stripW.toFixed(2)}″ × ${stripH.toFixed(2)}″`, toX(stripW * 0.5), toY(stripH) - 14);
+      ctx.fillText(`Bottom rim (${spec.base.inner_diameter.toFixed(2)}″ base) · Left seam glue tab`, toX(stripW * 0.5), toY(0) + 22);
+
+      // Subtle rotated "Tab" callout on left glue tab
+      ctx.save();
+      ctx.translate(toX(-tabW) - 10, toY(stripH * 0.5));
+      ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = 'center';
+      ctx.fillText('Glue tab', 0, 0);
+      ctx.restore();
+
+      const rcx = toX(stripW + ringGap + ringD * 0.5);
+      const rcy = toY(stripH * 0.5);
+      const rOutPx = (ringD * 0.5) * scale;
+      const rInPx = Math.max(0.3, ringD * 0.5 - 0.35) * scale;
+      drawTopRing(ctx, rcx, rcy, rOutPx, rInPx, `${ringD.toFixed(2)}″ Ø ring`);
+
+      if (patCam.scale < 1.35) {
+        const detTop = padT + topRowAvailH + 32;
+        const detH = Math.max(120, cssH - padB - detTop - 32);
+        const detPleats = 5;
+        const detCols = detPleats * 2;
+        const detWIn = detCols * w;
+        const detScale = Math.min((availW * 0.72) / detWIn, detH / stripH);
+        const detWpx = detWIn * detScale;
+        const detHpx = stripH * detScale;
+        const detLeft = padL + (availW - detWpx) * 0.5;
+        const detBot = detTop + detHpx;
+
+        ctx.setLineDash([]);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(detLeft - 24, detTop - 28, detWpx + 48, detHpx + 52);
+
+        drawStripPattern(
+          ctx,
+          (xIn) => detLeft + xIn * detScale,
+          (yIn) => detBot - yIn * detScale,
+          detScale, detWIn, stripH, 0, w, detCols, nBands, uFlat, vFlat, col1IsM, 1.45, true
+        );
+
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#b8b5ad';
+        ctx.textAlign = 'center';
+        ctx.fillText(`Detail: ${detPleats} pleats (half-pleat ${w.toFixed(3)}″ · scroll to zoom full sheet)`, detLeft + detWpx * 0.5, detTop - 10);
+      }
+    }
+
+    function drawStripPattern(ctx, toX, toY, scale, stripW, stripH, tabW, w, nCols, nBands, uFlat, vFlat, col1IsM, lineBoost, isSubset = false) {
+      if (tabW > 0) {
+        const taper = Math.min(0.35, 0.1 * stripH);
+        ctx.beginPath();
+        ctx.moveTo(toX(0), toY(0));
+        ctx.lineTo(toX(-tabW), toY(taper));
+        ctx.lineTo(toX(-tabW), toY(stripH - taper));
+        ctx.lineTo(toX(0), toY(stripH));
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(245, 243, 238, 0.58)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([]);
+        ctx.stroke();
+      }
+
+      ctx.lineCap = 'round';
+      for (let b = 0; b < nBands; b++) {
+        for (let c = 1; c < nCols; c++) {
+          const isOdd = (c % 2) === 1;
+          const isM = isOdd ? col1IsM[b] : !col1IsM[b];
+          const y0 = isOdd ? vFlat[b] : uFlat[b];
+          const y1 = isOdd ? vFlat[b + 1] : uFlat[b + 1];
+          ctx.beginPath();
+          ctx.moveTo(toX(c * w), toY(y0));
+          ctx.lineTo(toX(c * w), toY(y1));
+          if (isM) {
+            ctx.strokeStyle = '#e5635d';
+            ctx.setLineDash(lineBoost > 1.1 ? [7, 4] : [4, 3]);
+          } else {
+            ctx.strokeStyle = '#62a0f6';
+            ctx.setLineDash(lineBoost > 1.1 ? [2, 4] : [1.5, 3]);
+          }
+          ctx.lineWidth = Math.max(0.85, Math.min(2.0, scale * 0.055)) * lineBoost;
+          ctx.stroke();
+        }
+      }
+
+      for (let k = 1; k < nBands; k++) {
+        ctx.beginPath();
+        for (let c = 0; c <= nCols; c++) {
+          const yk = (c % 2 === 1) ? vFlat[k] : uFlat[k];
+          const px = toX(c * w);
+          const py = toY(yk);
+          if (c === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = '#e5635d';
+        ctx.setLineDash(lineBoost > 1.1 ? [7, 4] : [4, 3]);
+        ctx.lineWidth = Math.max(1.0, Math.min(2.1, scale * 0.065)) * lineBoost;
+        ctx.stroke();
+      }
+
+      ctx.setLineDash([]);
+      ctx.strokeStyle = '#f5f3ee';
+      ctx.lineWidth = isSubset ? 1.4 : 1.3;
+      if (isSubset) {
+        ctx.beginPath();
+        ctx.moveTo(toX(0), toY(stripH)); ctx.lineTo(toX(stripW), toY(stripH));
+        ctx.moveTo(toX(0), toY(0)); ctx.lineTo(toX(stripW), toY(0));
+        ctx.stroke();
+      } else {
+        ctx.strokeRect(toX(0), toY(stripH), stripW * scale, stripH * scale);
+      }
+    }
+
+    function drawTopRing(ctx, cx, cy, rOut, rIn, label) {
+      // Outer and inner cut lines (neutral white, never blue Valley-fold color)
+      ctx.beginPath();
+      ctx.arc(cx, cy, rOut, 0, Math.PI * 2);
+      ctx.strokeStyle = '#f5f3ee';
+      ctx.lineWidth = 1.3;
+      ctx.setLineDash([]);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(cx, cy, rIn, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(245, 243, 238, 0.55)';
+      ctx.lineWidth = 1.0;
+      ctx.setLineDash([4, 3]);
+      ctx.stroke();
+
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#b8b5ad';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, cx, cy + rOut + 18);
+    }
+
+    stage2d.addEventListener('wheel', (e) => {
+      if (state.view !== 'pattern') return;
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.14 : 1 / 1.14;
+      patCam.scale = Math.max(0.75, Math.min(8, patCam.scale * factor));
+      zoomReadout.textContent = `${Math.round(patCam.scale * 100)}%`;
+      drawPattern2D();
+    }, { passive: false });
+
+    stage2d.addEventListener('pointerdown', (e) => {
+      patCam.dragging = true;
+      patCam.lastX = e.clientX;
+      patCam.lastY = e.clientY;
+      stage2d.setPointerCapture(e.pointerId);
+    });
+
+    stage2d.addEventListener('pointermove', (e) => {
+      if (!patCam.dragging) return;
+      patCam.tx += e.clientX - patCam.lastX;
+      patCam.ty += e.clientY - patCam.lastY;
+      patCam.lastX = e.clientX;
+      patCam.lastY = e.clientY;
+      drawPattern2D();
+    });
+
+    stage2d.addEventListener('pointerup', () => { patCam.dragging = false; });
+    stage2d.addEventListener('dblclick', () => { resetPatternCamera(); drawPattern2D(); });
+    document.getElementById('pattern-reset').addEventListener('click', () => { resetPatternCamera(); drawPattern2D(); });
+
+    // ---------- UI Sync ----------
+    function syncUI() {
+      const spec = state.data.bases[state.base];
+      const usePhysics = state.mesh === 'physics';
+      const shD = usePhysics ? spec.verification.eq_max_diameter_in : spec.dimensions.shade_max_diameter;
+      const shH = usePhysics ? spec.verification.eq_height_in : spec.dimensions.shade_height;
+      const strainText = usePhysics
+        ? `${spec.verification.max_axial_strain_pct.toFixed(2)}% max`
+        : '0.00% exact';
+
+      document.getElementById('header-pleats').textContent = `${spec.dimensions.n_pleats} pleats`;
+      const mobileMeta = state.view === 'pattern'
+        ? `${spec.dimensions.n_pleats} pleats`
+        : `${spec.dimensions.n_pleats} pleats · ${usePhysics ? spec.verification.max_axial_strain_pct.toFixed(2) + '% strain' : '0.00% strain'}`;
+      document.getElementById('mobile-meta').textContent = mobileMeta;
+
+      document.getElementById('spec-shade-label').textContent = state.fold < 100 && state.view !== 'pattern'
+        ? 'Closed Ø × H'
+        : 'Shade Ø × H';
+      document.getElementById('spec-shade').textContent = `${shD.toFixed(2)}″ × ${shH.toFixed(2)}″`;
+      document.getElementById('spec-sheet').textContent = `${spec.dimensions.strip_width.toFixed(2)}″ × ${spec.dimensions.strip_height.toFixed(2)}″`;
+      document.getElementById('spec-ring').textContent = `${spec.dimensions.top_opening_diameter.toFixed(2)}″`;
+      document.getElementById('spec-strain').textContent = strainText;
+      document.getElementById('spec-pleat-w').textContent = `${spec.dimensions.half_pleat_width.toFixed(3)}″`;
+
+      document.getElementById('dl-svg').href = spec.files.svg_print;
+      document.getElementById('dl-pdf').href = spec.files.pdf_tiled;
+      document.getElementById('dl-fold').href = spec.files.fold_flat;
+
+      document.querySelectorAll('[data-base]').forEach((btn) => {
+        const active = btn.dataset.base === state.base;
+        btn.setAttribute('aria-selected', String(active));
+        btn.classList.toggle('font-semibold', active);
+        btn.classList.toggle('font-normal', !active);
+      });
+      document.querySelectorAll('[data-view]').forEach((btn) => {
+        const active = btn.dataset.view === state.view;
+        btn.setAttribute('aria-selected', String(active));
+        btn.classList.toggle('font-semibold', active);
+        btn.classList.toggle('font-normal', !active);
+      });
+      document.querySelectorAll('[data-mesh]').forEach((btn) => {
+        const active = btn.dataset.mesh === state.mesh;
+        btn.setAttribute('aria-selected', String(active));
+        btn.classList.toggle('font-semibold', active);
+        btn.classList.toggle('font-normal', !active);
+      });
+
+      foldSlider.value = String(state.fold);
+      foldSlider.style.setProperty('--pct', `${state.fold}%`);
+      foldReadout.textContent = `${state.fold}%`;
+
+      const isPattern = state.view === 'pattern';
+      const isStrain = state.view === 'strain';
+      controls3d.classList.toggle('is-hidden', isPattern);
+      controls2d.classList.toggle('is-hidden', !isPattern);
+      legendStrain.classList.toggle('is-quiet', !isStrain);
+      stage2d.classList.toggle('is-active', isPattern);
+
+      if (isPattern) {
+        if (!patCam.inited) resetPatternCamera();
+        drawPattern2D();
+      } else {
+        rebuildShadeGeometry();
+        frameCamera(false);
+      }
+    }
+
+    function selectBase(nextBase) {
+      state.base = nextBase;
+      const spec = state.data.bases[state.base];
+      baseMeta = rebuildWoodenBase(spec);
+      resetPatternCamera();
+      syncUI();
+    }
+
+    document.querySelectorAll('[data-base]').forEach((btn) => {
+      btn.addEventListener('click', () => selectBase(btn.dataset.base));
+    });
+
+    document.querySelectorAll('[data-view]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const prev = state.view;
+        state.view = btn.dataset.view;
+        if (state.view === 'strain' && prev !== 'strain') {
+          state.mesh = 'physics';
+        }
+        syncUI();
+      });
+    });
+
+    document.querySelectorAll('[data-mesh]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.mesh = btn.dataset.mesh;
+        syncUI();
+      });
+    });
+
+    foldSlider.addEventListener('input', () => {
+      state.fold = Number(foldSlider.value);
+      foldSlider.style.setProperty('--pct', `${state.fold}%`);
+      foldReadout.textContent = `${state.fold}%`;
+      document.getElementById('spec-shade-label').textContent = state.fold < 100 ? 'Closed Ø × H' : 'Shade Ø × H';
+      rebuildShadeGeometry();
+      frameCamera(false);
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      frameCamera(false);
+      if (state.view === 'pattern') drawPattern2D();
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (state.view !== 'pattern') {
+        controls.update();
+        renderer.render(scene, camera);
+      }
+    }
+
+    async function init() {
+      const resp = await fetch('data/shades.json');
+      state.data = await resp.json();
+      baseMeta = rebuildWoodenBase(state.data.bases[state.base]);
+      syncUI();
+      frameCamera(true);
+      animate();
+      window.__LAMP_READY = true;
+    }
+
+    init();
+  </script>
+</body>
+</html>
