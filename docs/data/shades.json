@@ -9,131 +9,163 @@
         "lip_depth": 0.5
       },
       "dimensions": {
-        "shade_max_diameter": 12.571,
-        "shade_height": 12.409,
-        "top_opening_diameter": 3.705,
-        "half_pleat_width": 0.5687,
-        "strip_width": 50.045,
-        "strip_height": 15.538,
+        "shade_max_diameter": 13.441,
+        "shade_height": 13.331,
+        "visible_height": 12.831,
+        "top_opening_diameter": 3.987,
+        "top_crown_diameter": 4.483,
+        "half_pleat_width": 0.5334,
+        "strip_width": 46.938,
+        "strip_height": 17.303,
+        "print_width": 47.285,
         "n_pleats": 44,
-        "n_bands": 5,
-        "opening_fraction": 0.82
+        "n_bands": 7,
+        "opening_fraction": 0.9
       },
       "unit": {
         "u_flat": [
           0.0,
-          1.00827,
-          6.62432,
-          8.5529,
-          14.33115,
-          15.53794
+          4.5584,
+          4.9051,
+          8.80438,
+          9.47073,
+          13.35409,
+          13.70079,
+          17.30346
         ],
         "v_flat": [
-          0.0,
-          5.00209,
-          5.40017,
-          9.67624,
-          10.11523,
-          15.53794
+          -0.0,
+          2.2142,
+          6.76389,
+          7.26749,
+          10.96482,
+          11.49744,
+          16.07126,
+          17.30346
         ],
         "r0_3d": [
-          2.375,
-          3.11002,
-          6.28572,
-          6.28503,
-          2.76849,
-          1.8525
+          1.20601,
+          5.20331,
+          5.41214,
+          6.7207,
+          6.72061,
+          5.38157,
+          5.16949,
+          1.9933
         ],
         "z0_3d": [
-          0.0,
-          0.69019,
-          5.32213,
-          7.25071,
-          11.83571,
-          12.62139
+          0.45636,
+          2.64739,
+          2.92413,
+          6.59729,
+          7.26364,
+          10.90883,
+          11.1831,
+          12.88342
         ],
         "r1_3d": [
-          2.00331,
-          5.71024,
-          5.92042,
-          5.91875,
-          5.66177,
-          1.4926
+          1.46529,
+          3.38488,
+          6.32046,
+          6.47009,
+          6.4695,
+          6.30675,
+          3.31374,
+          2.2416
         ],
         "z1_3d": [
-          0.40127,
-          3.75977,
-          4.09785,
-          8.37392,
-          8.72983,
-          12.19736
+          0.0,
+          1.10358,
+          4.57951,
+          5.06036,
+          8.75769,
+          9.26484,
+          12.7234,
+          13.33072
         ],
         "eq_r0": [
-          2.37923,
-          2.97082,
-          5.82635,
-          5.87659,
-          2.6737,
-          1.85645
+          1.43988,
+          4.94827,
+          5.13256,
+          6.20496,
+          6.19352,
+          5.02104,
+          4.82836,
+          1.99541
         ],
         "eq_z0": [
-          0.0,
-          0.81805,
-          5.67357,
-          7.59225,
-          12.41323,
-          13.30338
+          0.39221,
+          3.31505,
+          3.60874,
+          7.37898,
+          8.04291,
+          11.76804,
+          12.05636,
+          14.30757
         ],
         "eq_r1": [
-          1.94107,
-          5.27365,
-          5.47539,
-          5.56509,
-          5.31166,
-          1.4513
+          1.78144,
+          3.42861,
+          5.87364,
+          6.00584,
+          5.96723,
+          5.81203,
+          3.24761,
+          2.33211
         ],
         "eq_z1": [
-          0.32685,
-          4.09684,
-          4.43978,
-          8.7354,
-          9.0939,
-          12.92305
+          0.0,
+          1.48457,
+          5.34536,
+          5.83055,
+          9.54657,
+          10.05484,
+          13.86596,
+          14.69071
         ],
         "col1_is_mountain": [
-          false,
           true,
           false,
           true,
-          false
+          false,
+          true,
+          false,
+          true
         ],
         "diag_type": [
+          0,
+          0,
           1,
+          0,
+          0,
           1,
-          1,
-          1,
-          0
+          1
         ]
       },
       "verification": {
-        "max_edge_error": 1.1271447070494972e-07,
-        "max_facet_flex_deg": 24.51,
-        "mean_facet_flex_deg": 9.78,
-        "max_axial_strain_pct": 0.594,
-        "mean_axial_strain_pct": 0.239,
-        "eq_max_diameter_in": 11.75,
-        "eq_height_in": 13.11,
-        "eq_bottom_diameter_in": 4.76,
-        "free_bottom_diameter_in": 6.31,
-        "outward_lip_spring_in": 1.56,
-        "eq_bulb_ratio": 2.47
+        "max_edge_error": 7.492544991128285e-08,
+        "max_facet_flex_deg": 17.42,
+        "mean_facet_flex_deg": 11.67,
+        "exact_lip_max_radius_in": 2.335,
+        "silhouette_rmse": 0.0321,
+        "max_axial_strain_pct": 0.565,
+        "mean_axial_strain_pct": 0.257,
+        "eq_max_diameter_in": 12.41,
+        "eq_height_in": 14.69,
+        "eq_visible_height_in": 14.19,
+        "eq_lip_diameter_in": 4.67,
+        "eq_lip_max_radius_in": 2.336,
+        "free_lip_diameter_in": 6.41,
+        "outward_lip_spring_in": 1.66,
+        "eq_bulb_ratio": 2.61,
+        "eq_silhouette_rmse": 0.0387
       },
       "files": {
         "fold_flat": "downloads/klint_small_flat.fold",
         "fold_folded": "downloads/klint_small_folded.fold",
         "svg_print": "downloads/klint_small_pattern.svg",
         "svg_origami_sim": "downloads/klint_small_origamisim.svg",
-        "pdf_tiled": "downloads/klint_small_tiled_letter.pdf"
+        "pdf_printshop": "downloads/klint_small_printshop.pdf"
       }
     },
     "large": {
@@ -145,131 +177,163 @@
         "lip_depth": 0.5
       },
       "dimensions": {
-        "shade_max_diameter": 16.872,
-        "shade_height": 16.655,
-        "top_opening_diameter": 4.973,
-        "half_pleat_width": 0.7632,
-        "strip_width": 67.166,
-        "strip_height": 20.854,
+        "shade_max_diameter": 18.118,
+        "shade_height": 17.795,
+        "visible_height": 17.295,
+        "top_opening_diameter": 5.374,
+        "top_crown_diameter": 6.043,
+        "half_pleat_width": 0.719,
+        "strip_width": 63.271,
+        "strip_height": 22.975,
+        "print_width": 63.738,
         "n_pleats": 44,
-        "n_bands": 5,
-        "opening_fraction": 0.82
+        "n_bands": 7,
+        "opening_fraction": 0.9
       },
       "unit": {
         "u_flat": [
           0.0,
-          1.35321,
-          8.89053,
-          11.47889,
-          19.23392,
-          20.85355
+          5.79181,
+          6.25915,
+          11.51415,
+          12.41687,
+          17.65117,
+          18.11851,
+          22.97534
         ],
         "v_flat": [
-          0.0,
-          6.71333,
-          7.2476,
-          12.98654,
-          13.5757,
-          20.85355
+          -0.0,
+          2.67918,
+          8.7959,
+          9.4457,
+          14.43364,
+          15.15113,
+          21.31517,
+          22.97534
         ],
         "r0_3d": [
-          3.1875,
-          4.17397,
-          8.4361,
-          8.43517,
-          3.71561,
-          2.48625
+          1.93137,
+          7.01294,
+          7.29298,
+          9.05885,
+          9.05859,
+          7.25478,
+          6.96884,
+          2.68692
         ],
         "z0_3d": [
-          0.0,
-          0.92631,
-          7.14286,
-          9.73122,
-          15.88476,
-          16.93923
+          0.61168,
+          3.39067,
+          3.76481,
+          8.71422,
+          9.61694,
+          14.53062,
+          14.90027,
+          17.19241
         ],
         "r1_3d": [
-          2.68865,
-          7.66374,
-          7.94583,
-          7.94359,
-          7.59869,
-          2.00323
+          2.27831,
+          4.60066,
+          8.52802,
+          8.72132,
+          8.7197,
+          8.50058,
+          4.46613,
+          3.0216
         ],
         "z1_3d": [
-          0.53854,
-          5.04601,
-          5.49975,
-          11.23868,
-          11.71635,
-          16.37015
+          0.0,
+          1.33593,
+          6.02529,
+          6.64567,
+          11.63362,
+          12.31683,
+          16.97715,
+          17.79537
         ],
         "eq_r0": [
-          3.19173,
-          3.98549,
-          7.81762,
-          7.88511,
-          3.58686,
-          2.4902
+          2.13577,
+          6.61623,
+          6.86566,
+          8.34273,
+          8.33066,
+          6.76358,
+          6.50456,
+          2.68915
         ],
         "eq_z0": [
-          0.0,
-          1.09808,
-          7.6149,
-          10.18997,
-          16.66052,
-          17.85537
+          0.52665,
+          4.21813,
+          4.61338,
+          9.68559,
+          10.58511,
+          15.61017,
+          15.99929,
+          19.0388
         ],
         "eq_r1": [
-          2.60357,
-          7.07582,
-          7.34656,
-          7.46706,
-          7.12695,
-          1.94637
+          2.59356,
+          4.58734,
+          7.88889,
+          8.06311,
+          8.0317,
+          7.82467,
+          4.376,
+          3.14358
         ],
         "eq_z1": [
-          0.43857,
-          5.49874,
-          5.95901,
-          11.72422,
-          12.20538,
-          17.34499
+          0.0,
+          1.79565,
+          6.97753,
+          7.60257,
+          12.6159,
+          13.30122,
+          18.4424,
+          19.55477
         ],
         "col1_is_mountain": [
-          false,
           true,
           false,
           true,
-          false
+          false,
+          true,
+          false,
+          true
         ],
         "diag_type": [
+          0,
+          0,
           1,
+          0,
+          0,
           1,
-          1,
-          1,
-          0
+          1
         ]
       },
       "verification": {
-        "max_edge_error": 1.1271447070494972e-07,
-        "max_facet_flex_deg": 24.51,
-        "mean_facet_flex_deg": 9.78,
-        "max_axial_strain_pct": 0.595,
-        "mean_axial_strain_pct": 0.24,
-        "eq_max_diameter_in": 15.77,
-        "eq_height_in": 17.6,
-        "eq_bottom_diameter_in": 6.38,
-        "free_bottom_diameter_in": 8.47,
-        "outward_lip_spring_in": 2.09,
-        "eq_bulb_ratio": 2.47
+        "max_edge_error": 7.16775550949836e-08,
+        "max_facet_flex_deg": 17.41,
+        "mean_facet_flex_deg": 11.46,
+        "exact_lip_max_radius_in": 3.148,
+        "silhouette_rmse": 0.032,
+        "max_axial_strain_pct": 0.562,
+        "mean_axial_strain_pct": 0.262,
+        "eq_max_diameter_in": 16.69,
+        "eq_height_in": 19.55,
+        "eq_visible_height_in": 19.05,
+        "eq_lip_diameter_in": 6.3,
+        "eq_lip_max_radius_in": 3.149,
+        "free_lip_diameter_in": 8.56,
+        "outward_lip_spring_in": 2.18,
+        "eq_bulb_ratio": 2.62,
+        "eq_silhouette_rmse": 0.0389
       },
       "files": {
         "fold_flat": "downloads/klint_large_flat.fold",
         "fold_folded": "downloads/klint_large_folded.fold",
         "svg_print": "downloads/klint_large_pattern.svg",
         "svg_origami_sim": "downloads/klint_large_origamisim.svg",
-        "pdf_tiled": "downloads/klint_large_tiled_letter.pdf"
+        "pdf_printshop": "downloads/klint_large_printshop.pdf"
       }
     }
   }
